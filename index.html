@@ -494,38 +494,8 @@
     <!-- SECTION FORM PEMESANAN -->
     <section class="booking-section section-padding" id="pesan">
         <div class="container">
-            <div class="booking-wrapper reveal-item" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; background: var(--bg-secondary); border: 1px solid var(--gold); border-radius: 16px; padding: 40px; box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);">
-                <div class="booking-info-panel">
-                    <div class="info-panel-content">
-                        <span style="font-size: 0.8rem; font-weight: 600; color: var(--gold); border: 1px solid var(--gold); padding: 5px 15px; border-radius: 20px; text-transform: uppercase; margin-bottom: 25px; display: inline-block;">Booking Mudah</span>
-                        <h2 style="font-size: 2.5rem; margin-bottom: 20px; color: #fff; line-height: 1.2;">Pesan Travel Secara<br>Instan</h2>
-                        <p style="margin-bottom: 30px; color: var(--text-secondary); line-height: 1.6; font-size: 0.95rem;">Silakan isi detail perjalanan Anda pada formulir. Setelah menekan tombol kirim, sistem kami akan langsung menyusun pesan pemesanan dan mengarahkan Anda ke WhatsApp Customer Service kami.</p>
-                        
-                        <ul style="color: var(--text-primary); list-style: none; padding-left: 0; margin-bottom: 40px; display: flex; flex-direction: column; gap: 20px;">
-                            <li style="display: flex; align-items: center; gap: 15px;">
-                                <span style="background-color: var(--gold); color: #000; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">1</span>
-                                <span style="font-size: 0.95rem;">Isi data lengkap & pilih tipe armada</span>
-                            </li>
-                            <li style="display: flex; align-items: center; gap: 15px;">
-                                <span style="background-color: var(--gold); color: #000; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">2</span>
-                                <span style="font-size: 0.95rem;">Tinjau ulang detail pesanan Anda</span>
-                            </li>
-                            <li style="display: flex; align-items: center; gap: 15px;">
-                                <span style="background-color: var(--gold); color: #000; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">3</span>
-                                <span style="font-size: 0.95rem;">Kirim form, konfirmasi otomatis via WhatsApp</span>
-                            </li>
-                        </ul>
-                        
-                        <div style="display: inline-flex; align-items: center; gap: 15px; padding: 15px 25px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; background-color: rgba(255, 255, 255, 0.05);">
-                            <i class="fab fa-whatsapp" style="font-size: 1.8rem; color: #25D366;"></i>
-                            <div style="display: flex; flex-direction: column;">
-                                <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">Admin WhatsApp CS</span>
-                                <span style="font-size: 1.1rem; font-weight: 700; color: #fff;">+62 858-0073-4579</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+            <div class="booking-wrapper reveal-item">
+                <!-- KOLOM KIRI (70%): FORM PENDAFTARAN -->
                 <div class="booking-form-panel">
                     <form id="bookingForm" class="booking-form">
                         <h3 class="form-title" style="margin-bottom: 20px; color: var(--gold); font-size: 1.5rem;">Data yang Perlu Diisi</h3>
@@ -611,6 +581,8 @@
                                 <option value="Rekomendasi">Rekomendasi</option>
                                 <option value="Google Map">Google Map</option>
                                 <option value="Website">Website</option>
+                                <option value="Pelanggan Lama">Pelanggan Lama</option>
+                                <option value="Lainnya">Lainnya</option>
                             </select>
                         </div>
 
@@ -624,6 +596,132 @@
                         </button>
                     </form>
                 </div>
+
+                <!-- KOLOM KANAN (30%): PANDUAN PENGISIAN & LIVE INVOICE -->
+                <aside class="booking-sidebar-panel">
+                    <!-- Bagian Atas: Panduan Pengisian -->
+                    <div class="booking-guide-card">
+                        <div class="guide-header">
+                            <span class="badge-gold">Panduan Pengisian</span>
+                            <h3>Tata Cara Pengisian Form</h3>
+                            <p>Ikuti langkah berikut agar pesanan Anda diproses cepat oleh tim CS kami.</p>
+                        </div>
+
+                        <ul class="steps-list guide-steps">
+                            <li class="step-item">
+                                <span class="step-num">1</span>
+                                <span class="step-text">Isi tanggal, jam jemput, & data pemesan dengan benar (dari Kediri maks. pukul 15.00).</span>
+                            </li>
+                            <li class="step-item">
+                                <span class="step-num">2</span>
+                                <span class="step-text">Lengkapi alamat jemput, tujuan, jumlah penumpang, serta pilihan paket travel & rute.</span>
+                            </li>
+                            <li class="step-item">
+                                <span class="step-num">3</span>
+                                <span class="step-text">Periksa ringkasan di <strong>Live Invoice</strong> di bawah, lalu kirim pesanan ke WhatsApp Admin.</span>
+                            </li>
+                        </ul>
+
+                        <div class="cs-contact-badge">
+                            <i class="fab fa-whatsapp cs-icon"></i>
+                            <div class="cs-info">
+                                <span class="label">Admin WhatsApp CS</span>
+                                <span class="phone" id="csPhoneDisplay">+62 858-0073-4579</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bagian Bawah: LIVE INVOICE -->
+                    <div class="live-invoice-card" id="liveInvoiceCard" aria-live="polite">
+                        <div class="live-invoice-header">
+                            <div class="live-invoice-title-group">
+                                <span class="live-dot" aria-hidden="true"></span>
+                                <span class="invoice-badge"><i class="fas fa-file-invoice"></i> LIVE INVOICE</span>
+                            </div>
+                            <span class="invoice-number" id="liveInvoiceNo">INV-DRAFT</span>
+                        </div>
+                        <div class="invoice-date" id="liveInvoiceDate">
+                            <i class="fas fa-calendar-alt"></i> <span>-</span>
+                        </div>
+
+                        <div class="live-invoice-section">
+                            <div class="live-invoice-section-title">Informasi Pelanggan</div>
+                            <div class="invoice-row">
+                                <span class="invoice-label">Nama Pemesan</span>
+                                <span class="invoice-value is-empty" id="invNama">Belum diisi</span>
+                            </div>
+                            <div class="invoice-row">
+                                <span class="invoice-label">No. WhatsApp</span>
+                                <span class="invoice-value is-empty" id="invNoWa">Belum diisi</span>
+                            </div>
+                        </div>
+
+                        <div class="live-invoice-section">
+                            <div class="live-invoice-section-title">Detail Pemesanan</div>
+                            <div class="invoice-row">
+                                <span class="invoice-label">Keberangkatan</span>
+                                <span class="invoice-value is-empty" id="invJadwal">Belum diisi</span>
+                            </div>
+                            <div class="invoice-row" id="invKodePesawatRow" style="display: none;">
+                                <span class="invoice-label">Kode Pesawat</span>
+                                <span class="invoice-value" id="invKodePesawat">-</span>
+                            </div>
+                            <div class="invoice-row">
+                                <span class="invoice-label">Jemput</span>
+                                <span class="invoice-value is-empty" id="invJemput">Belum diisi</span>
+                            </div>
+                            <div class="invoice-row">
+                                <span class="invoice-label">Tujuan</span>
+                                <span class="invoice-value is-empty" id="invTujuan">Belum diisi</span>
+                            </div>
+                            <div class="invoice-row">
+                                <span class="invoice-label">Penumpang</span>
+                                <span class="invoice-value is-empty" id="invJumlah">Belum diisi</span>
+                            </div>
+                            <div class="invoice-row">
+                                <span class="invoice-label">Barang</span>
+                                <span class="invoice-value is-empty" id="invBarang">Belum diisi</span>
+                            </div>
+                            <div class="invoice-row">
+                                <span class="invoice-label">Paket Travel</span>
+                                <span class="invoice-value is-empty" id="invPaketTravel">Belum dipilih</span>
+                            </div>
+                            <div class="invoice-row">
+                                <span class="invoice-label">Rute Jalan</span>
+                                <span class="invoice-value is-empty" id="invPaketJalan">Belum dipilih</span>
+                            </div>
+                            <div class="invoice-row" id="invArmadaRow" style="display: none;">
+                                <span class="invoice-label">Armada</span>
+                                <span class="invoice-value" id="invArmada">-</span>
+                            </div>
+                            <div class="invoice-row" id="invCatatanRow" style="display: none;">
+                                <span class="invoice-label">Catatan</span>
+                                <span class="invoice-value" id="invCatatan">-</span>
+                            </div>
+                        </div>
+
+                        <div class="live-invoice-section">
+                            <div class="live-invoice-section-title">Rincian Biaya</div>
+                            <div class="invoice-row">
+                                <span class="invoice-label">Tarif Dasar</span>
+                                <span class="invoice-value is-empty" id="invHargaSatuan">-</span>
+                            </div>
+                            <div class="invoice-row">
+                                <span class="invoice-label">Keterangan</span>
+                                <span class="invoice-value" id="invKeteranganHarga">Menunggu detail paket & rute</span>
+                            </div>
+                        </div>
+
+                        <div class="invoice-total live-invoice-total">
+                            <span class="total-label">Total Pembayaran</span>
+                            <span class="total-value" id="invTotalHarga">-</span>
+                        </div>
+
+                        <button type="button" id="liveInvoiceWaBtn" class="btn btn-whatsapp-result live-invoice-wa-btn">
+                            <i class="fab fa-whatsapp"></i> Kirim Ringkasan Invoice ke WA
+                        </button>
+                    </div>
+                </aside>
             </div>
         </div>
     </section>

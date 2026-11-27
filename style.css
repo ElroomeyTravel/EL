@@ -1058,6 +1058,191 @@ input, select, textarea, button {
     box-shadow: var(--card-shadow);
 }
 
+.booking-wrapper:has(.booking-sidebar-panel) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: 28px;
+    padding: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 18px;
+    box-shadow: 0 0 24px rgba(212, 175, 55, 0.14);
+    align-items: start;
+    overflow: visible;
+}
+
+.booking-wrapper:has(.booking-sidebar-panel) .booking-form-panel {
+    padding: 10px 12px 10px 4px;
+    background-color: transparent;
+}
+
+.booking-sidebar-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.booking-guide-card {
+    background: linear-gradient(145deg, rgba(26, 26, 26, 0.96), rgba(15, 15, 15, 0.98));
+    border: 1px solid var(--border-color-glow);
+    border-radius: 14px;
+    padding: 22px 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.guide-header .badge-gold {
+    margin-bottom: 12px;
+}
+
+.guide-header h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    line-height: 1.3;
+}
+
+.guide-header p {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+
+.guide-steps {
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.guide-steps .step-item {
+    align-items: flex-start;
+    gap: 11px;
+}
+
+.guide-steps .step-num {
+    width: 24px;
+    height: 24px;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.guide-steps .step-text {
+    font-size: 0.83rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    font-weight: 400;
+}
+
+.guide-steps .step-text strong {
+    color: var(--gold);
+    font-weight: 600;
+}
+
+.booking-guide-card .cs-contact-badge {
+    width: 100%;
+    padding: 10px 14px;
+    gap: 12px;
+}
+
+/* --- LIVE INVOICE CARD (30% SIDEBAR) --- */
+.live-invoice-card {
+    background: linear-gradient(160deg, #1b1914 0%, #121212 55%, #161616 100%);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 14px;
+    padding: 22px 20px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 18px rgba(212, 175, 55, 0.12);
+    position: sticky;
+    top: 96px;
+}
+
+.live-invoice-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+}
+
+.live-invoice-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #25d366;
+    box-shadow: 0 0 8px rgba(37, 211, 102, 0.8);
+    animation: livePulse 1.8s infinite ease-in-out;
+}
+
+@keyframes livePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.live-invoice-section {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(212, 175, 55, 0.22);
+}
+
+.live-invoice-section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--gold);
+    margin-bottom: 6px;
+}
+
+.live-invoice-card .invoice-row {
+    padding: 6px 0;
+    gap: 8px;
+}
+
+.live-invoice-card .invoice-label {
+    font-size: 0.78rem;
+}
+
+.live-invoice-card .invoice-value {
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.live-invoice-card .invoice-value.is-empty {
+    color: var(--text-muted);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.live-invoice-total {
+    margin-top: 16px;
+    padding: 13px 14px;
+}
+
+.live-invoice-total .total-label {
+    font-size: 0.85rem;
+}
+
+.live-invoice-total .total-value {
+    font-size: 1.15rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.live-invoice-wa-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    justify-content: center;
+    text-align: center;
+}
+
 .booking-info-panel {
     background: linear-gradient(135deg, rgba(22, 22, 22, 0.95), rgba(15, 15, 15, 0.95)), url('assets/hero-bg.png');
     background-size: cover;
@@ -1264,8 +1449,19 @@ input, select, textarea, button {
 }
 
 @media (max-width: 991px) {
-    .booking-wrapper {
+    .booking-wrapper,
+    .booking-wrapper:has(.booking-sidebar-panel) {
         grid-template-columns: 1fr;
+    }
+    .booking-wrapper:has(.booking-sidebar-panel) {
+        padding: 28px;
+        gap: 24px;
+    }
+    .booking-wrapper:has(.booking-sidebar-panel) .booking-form-panel {
+        padding: 0;
+    }
+    .live-invoice-card {
+        position: static;
     }
     .booking-info-panel {
         border-right: none;
@@ -1281,6 +1477,13 @@ input, select, textarea, button {
     /* Booking Section Mobile Fixes */
     .booking-wrapper {
         padding: 24px 18px !important;
+    }
+    .booking-wrapper:has(.booking-sidebar-panel) .booking-form-panel {
+        padding: 0 !important;
+    }
+    .booking-guide-card,
+    .live-invoice-card {
+        padding: 18px 16px;
     }
     .booking-info-panel,
     .booking-form-panel {
