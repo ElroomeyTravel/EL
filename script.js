@@ -92,7 +92,48 @@ document.addEventListener("DOMContentLoaded", () => {
     initBookingForm();
     initScrollReveal();
     initQuickSearch();
+    initDirectWhatsAppLinks();
 });
+
+// --- DIRECT WHATSAPP HELPERS (DESKTOP WEB / MOBILE APP) ---
+function isMobileDevice() {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
+}
+
+function buildWhatsAppUrl(encodedText = "") {
+    const phone = CONFIG.whatsappNumber;
+    if (!isMobileDevice()) {
+        return encodedText
+            ? `https://web.whatsapp.com/send?phone=${phone}&text=${encodedText}`
+            : `https://web.whatsapp.com/send?phone=${phone}`;
+    }
+    return encodedText
+        ? `https://wa.me/${phone}?text=${encodedText}`
+        : `https://wa.me/${phone}`;
+}
+
+function openWhatsAppDirect(encodedText = "") {
+    const targetUrl = buildWhatsAppUrl(encodedText);
+    if (isMobileDevice()) {
+        window.location.href = targetUrl;
+    } else {
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
+    }
+}
+
+function initDirectWhatsAppLinks() {
+    document.addEventListener("click", (e) => {
+        const anchor = e.target.closest('a[href*="wa.me/"]');
+        if (!anchor) return;
+        const href = anchor.getAttribute("href") || "";
+        const match = href.match(/wa\.me\/(\d+)(?:\?text=(.*))?$/);
+        if (!match) return;
+
+        e.preventDefault();
+        const encodedText = match[2] || "";
+        openWhatsAppDirect(encodedText);
+    });
+}
 
 /* ==========================================================================
    3. FUNCTIONS & INTERACTIVITY
@@ -446,17 +487,6 @@ function renderInvoice(container, data) {
   const notesHTML = data.notes.map(n => `<li><i class="fas fa-info-circle"></i> ${n}</li>`).join("");
   const formattedDate = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-  const waMsg = encodeURIComponent(
-    `Halo El-Roomey Travel, berikut ringkasan cek harga saya:\n\n` +
-    `No. Invoice: ${data.invoiceNo}\n` +
-    `Rute: ${data.asal} → ${data.tujuan}\n` +
-    `Paket: ${data.paket}\n` +
-    `Armada: ${data.armada}\n` +
-    `Jumlah Penumpang: ${data.jumlah}\n` +
-    `Total Harga: ${data.totalFormatted}\n\n` +
-    `Saya ingin melanjutkan pemesanan. Terima kasih.`
-  );
-
   container.innerHTML = `
     <div class="price-result-card invoice-card">
       <div class="invoice-header">
@@ -478,11 +508,8 @@ function renderInvoice(container, data) {
       ${notesHTML.length > 0 ? `<ul class="invoice-notes">${notesHTML}</ul>` : ""}
       <div class="invoice-actions">
         <button type="button" class="btn btn-gold invoice-btn" id="invoiceToFormBtn">
-          <i class="fas fa-clipboard-list"></i> Lanjut ke Form Pemesanan
+          <i class="fas fa-clipboard-list"></i> Lanjutkan ke Form Pemesanan
         </button>
-        <a href="https://wa.me/${WA_ADMIN}?text=${waMsg}" target="_blank" class="btn btn-whatsapp-result invoice-btn">
-          <i class="fab fa-whatsapp"></i> Chat Admin via WhatsApp
-        </a>
       </div>
     </div>
   `;
@@ -659,30 +686,80 @@ function smoothScrollTo(targetSelector) {
 }
 
 // --- KIRIM DATA KE GOOGLE SHEETS ---
+const GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz4wfYs6aHcrVBT0xAtUjD5zwcNdpkJqHh6PdWi2uqMwKlfYZunRQa-QBvTKexcC6VY/exec";
+let lastSentSheetsSignature = "";
+let lastSentSheetsTime = 0;
+
+function buildSheetsPayload(formData) {
+  return {
+    tanggalKeberangkatan: formData.tanggalKeberangkatan,
+    jamPenjemputan: formData.jamPenjemputan,
+    kodePesawat: formData.kodePesawat,
+    namaPemesan: formData.namaPemesan,
+    noWhatsapp: formData.noWhatsapp,
+    jumlahPenumpang: formData.jumlahPenumpang,
+    alamatJemput: formData.alamatJemput,
+    alamatTujuan: formData.alamatTujuan,
+    barangBawaan: formData.barangBawaan,
+    paketTravel: formData.paketTravel,
+    paketPerjalanan: formData.paketPerjalanan,
+    infoTravel: formData.infoTravel,
+    catatanTambahan: formData.catatanTambahan
+  };
+}
+
 async function kirimKeSheets(formData) {
+  const payloadObj = buildSheetsPayload(formData);
+  const payloadJson = JSON.stringify(payloadObj);
+
+  // Hindari duplikasi jika tombol submit & Live Invoice WA diklik berurutan untuk data yang sama
+  const now = Date.now();
+  if (payloadJson === lastSentSheetsSignature && (now - lastSentSheetsTime) < 60000) {
+    return { ok: true, deduplicated: true };
+  }
+  lastSentSheetsSignature = payloadJson;
+  lastSentSheetsTime = now;
+
   try {
-    await fetch("https://script.google.com/macros/s/AKfycbz4wfYs6aHcrVBT0xAtUjD5zwcNdpkJqHh6PdWi2uqMwKlfYZunRQa-QBvTKexcC6VY/exec", {
+    const response = await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
       method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({
-        tanggalKeberangkatan: formData.tanggalKeberangkatan,
-        jamPenjemputan: formData.jamPenjemputan,
-        kodePesawat: formData.kodePesawat,
-        namaPemesan: formData.namaPemesan,
-        noWhatsapp: formData.noWhatsapp,
-        jumlahPenumpang: formData.jumlahPenumpang,
-        alamatJemput: formData.alamatJemput,
-        alamatTujuan: formData.alamatTujuan,
-        barangBawaan: formData.barangBawaan,
-        paketTravel: formData.paketTravel,
-        paketPerjalanan: formData.paketPerjalanan,
-        infoTravel: formData.infoTravel,
-        catatanTambahan: formData.catatanTambahan
-      })
+      mode: "cors",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: payloadJson
     });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const result = await response.json();
+    if (!result || !result.ok) {
+      throw new Error((result && result.error) || "Apps Script mengembalikan status gagal.");
+    }
+    return result;
   } catch (err) {
-    console.error("Gagal kirim ke Sheets:", err);
+    console.error("Gagal kirim ke Sheets via fetch CORS, mencoba fallback:", err);
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+        const blob = new Blob([payloadJson], { type: "text/plain;charset=utf-8" });
+        if (navigator.sendBeacon(GOOGLE_SHEETS_WEBAPP_URL, blob)) {
+          return { ok: true, fallback: "sendBeacon" };
+        }
+      }
+      await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: payloadJson
+      });
+      return { ok: true, fallback: "no-cors" };
+    } catch (fallbackErr) {
+      lastSentSheetsSignature = "";
+      console.error("Gagal kirim ke Sheets:", fallbackErr);
+      return { ok: false, error: fallbackErr.message };
+    }
   }
 }
 
@@ -712,7 +789,7 @@ function initBookingForm() {
 
     initLiveInvoice();
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
         event.preventDefault();
         
         // Retrieve values
@@ -767,11 +844,8 @@ Catatan Tambahan : ${catatan}`;
 
         // URL Encode compilation
         const encodedText = encodeURIComponent(textMessage);
-        
-        // Build final redirection URL
-        const whatsappUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodedText}`;
-        
-        // Kirim data ke Google Sheets (fire-and-forget, tidak memblokir redirect WA)
+
+        // Kirim data ke Google Sheets terlebih dahulu
         const formData = {
             tanggalKeberangkatan: tanggal,
             jamPenjemputan: jam,
@@ -787,10 +861,16 @@ Catatan Tambahan : ${catatan}`;
             infoTravel: infoTravel,
             catatanTambahan: catatan
         };
-        kirimKeSheets(formData);
+        const sheetsPromise = kirimKeSheets(formData);
 
-        // Open WhatsApp in a new tab
-        window.open(whatsappUrl, '_blank');
+        if (isMobileDevice()) {
+            await Promise.race([
+                sheetsPromise,
+                new Promise(resolve => setTimeout(resolve, 1800))
+            ]);
+        }
+
+        openWhatsAppDirect(encodedText);
     });
 }
 
@@ -1039,7 +1119,7 @@ function initLiveInvoice() {
 
     const liveWaBtn = document.getElementById("liveInvoiceWaBtn");
     if (liveWaBtn) {
-        liveWaBtn.addEventListener("click", () => {
+        liveWaBtn.addEventListener("click", async () => {
             const tanggal = document.getElementById("tanggal")?.value || "-";
             const jam = document.getElementById("jam")?.value || "-";
             const kodePesawat = document.getElementById("kodePesawat")?.value.trim() || "-";
@@ -1087,8 +1167,52 @@ function initLiveInvoice() {
                 `Total Pembayaran: ${pricing.totalPrice}\n` +
                 `Keterangan: ${pricing.note}`;
 
-            const whatsappUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(summaryMsg)}`;
-            window.open(whatsappUrl, "_blank");
+            const encodedSummary = encodeURIComponent(summaryMsg);
+
+            // Jika seluruh field wajib booking sudah terisi lengkap, ikut catat ke Google Sheets
+            const rawTanggal = document.getElementById("tanggal")?.value || "";
+            const rawJam = document.getElementById("jam")?.value || "";
+            const rawNama = document.getElementById("nama")?.value.trim() || "";
+            const rawNoWa = document.getElementById("noWa")?.value.trim() || "";
+            const rawJumlah = document.getElementById("jumlah")?.value.trim() || "";
+            const rawJemput = document.getElementById("jemput")?.value.trim() || "";
+            const rawTujuan = document.getElementById("tujuan")?.value.trim() || "";
+            const rawPaketTravel = document.getElementById("paketTravel")?.value || "";
+            const rawPaketJalan = document.getElementById("paketJalan")?.value || "";
+            const rawInfoTravel = document.getElementById("infoTravel")?.value || "";
+
+            let sheetsPromise = null;
+            if (
+                rawTanggal && rawJam && rawNama && rawNoWa &&
+                rawJumlah && rawJemput && rawTujuan &&
+                rawPaketTravel && rawPaketJalan &&
+                !(isKediriPickup(rawJemput) && rawJam > "15:00")
+            ) {
+                sheetsPromise = kirimKeSheets({
+                    tanggalKeberangkatan: rawTanggal,
+                    jamPenjemputan: rawJam,
+                    kodePesawat: kodePesawat,
+                    namaPemesan: rawNama,
+                    noWhatsapp: rawNoWa,
+                    jumlahPenumpang: rawJumlah,
+                    alamatJemput: rawJemput,
+                    alamatTujuan: rawTujuan,
+                    barangBawaan: barang,
+                    paketTravel: rawPaketTravel,
+                    paketPerjalanan: rawPaketJalan,
+                    infoTravel: rawInfoTravel || "-",
+                    catatanTambahan: catatan
+                });
+            }
+
+            if (sheetsPromise && isMobileDevice()) {
+                await Promise.race([
+                    sheetsPromise,
+                    new Promise(resolve => setTimeout(resolve, 1800))
+                ]);
+            }
+
+            openWhatsAppDirect(encodedSummary);
         });
     }
 

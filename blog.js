@@ -347,3 +347,27 @@ function closeAllModals() {
     modals.forEach(modal => modal.classList.remove("open"));
     document.body.style.overflow = ""; // restore scroll
 }
+
+// --- DIRECT WHATSAPP LINKS (DESKTOP WEB / MOBILE APP) ---
+document.addEventListener("click", (e) => {
+    const anchor = e.target.closest('a[href*="wa.me/"]');
+    if (!anchor) return;
+    const href = anchor.getAttribute("href") || "";
+    const match = href.match(/wa\.me\/(\d+)(?:\?text=(.*))?$/);
+    if (!match) return;
+
+    e.preventDefault();
+    const phone = match[1];
+    const encodedText = match[2] || "";
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
+    if (!isMobile) {
+        const webUrl = encodedText
+            ? `https://web.whatsapp.com/send?phone=${phone}&text=${encodedText}`
+            : `https://web.whatsapp.com/send?phone=${phone}`;
+        window.open(webUrl, "_blank", "noopener,noreferrer");
+    } else {
+        window.location.href = encodedText
+            ? `https://wa.me/${phone}?text=${encodedText}`
+            : `https://wa.me/${phone}`;
+    }
+});

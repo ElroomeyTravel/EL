@@ -13,7 +13,7 @@
     <!-- Open Graph for Social Media -->
     <meta property="og:title" content="ElRoomeny Travel - Travel Eksekutif Kediri • Malang • Surabaya">
     <meta property="og:description" content="Perjalanan nyaman dengan armada modern (Hiace, Innova, Avanza, Elf) bersama ElRoomeny Travel. Pesan tiket Anda sekarang secara instan via WhatsApp.">
-    <meta property="og:image" content="assets/hero-bg.png">
+    <meta property="og:image" content="assets/hero-juanda.jpg">
     <meta property="og:type" content="website">
 
     <!-- Favicon -->
@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=20260602">
+    <link rel="stylesheet" href="style.css?v=20261205c">
 </head>
 <body>
 
@@ -36,7 +36,8 @@
     <header class="navbar-header" id="navbar">
         <div class="container navbar-container">
             <a href="#" class="nav-logo" id="navLogo">
-                <span class="logo-accent">EL-Roomey</span> <span class="logo-light">Travel</span>
+                <img src="assets/Elroomey.jpg" alt="Logo EL-Roomey Travel" class="nav-logo-img">
+                <span class="nav-logo-text"><span class="logo-accent">EL-Roomey</span> <span class="logo-light">Travel</span></span>
             </a>
             
             <nav class="nav-menu" id="navMenu">
@@ -47,8 +48,6 @@
                     <li><a href="#keunggulan" class="nav-link">Keunggulan</a></li>
                     <li><a href="#testimoni" class="nav-link">Testimoni</a></li>
                     <li><a href="blog.html" class="nav-link">Blog</a></li>
-                    <li><a href="Kursus.html" class="nav-link">Kursus
-                    </a></li>
                     <li><a href="#pesan" class="btn-booking-nav">Pesan Sekarang</a></li>
                 </ul>
             </nav>
@@ -61,25 +60,36 @@
         </div>
     </header>
 
-    <!-- HERO SECTION -->
-    <section class="hero-section" id="beranda" style="background-image: linear-gradient(rgba(15, 15, 15, 0.75), rgba(15, 15, 15, 0.95)), url('assets/hero-bg.png');">
+    <!-- HERO SECTION (SLIDE 1) -->
+    <section class="hero-section" id="beranda">
+        <div class="hero-bg-wrapper" aria-hidden="true">
+            <img src="assets/hero-juanda.jpg" alt="Armada El-Roomey Travel di Bandara Juanda Surabaya" class="hero-bg-img">
+            <div class="hero-bg-overlay"></div>
+        </div>
         <div class="container hero-container">
             <div class="hero-content">
-                <h2 class="hero-tagline reveal-item">Premium & Executive Travel</h2>
+                <h2 class="hero-tagline reveal-item">Premium &amp; Executive Travel</h2>
                 <h1 class="hero-title reveal-item">EL-Roomey Travel</h1>
-                <p class="hero-subtitle reveal-item">Travel door to door terpercaya untuk antar kota dan Custom wisata dengan pelayanan yang aman, fleksibel dan tepat waktu </p>
+                <p class="hero-subtitle reveal-item">Travel door to door terpercaya untuk antar kota dan Custom wisata dengan pelayanan yang aman, fleksibel dan tepat waktu</p>
                 <div class="hero-buttons reveal-item">
                     <a href="#pesan" class="btn btn-gold btn-glow">Pesan Sekarang <i class="fas fa-calendar-alt"></i></a>
                     <a href="#armada" class="btn btn-outline">Lihat Armada <i class="fas fa-car"></i></a>
                     <a href="https://wa.me/6285800734579?text=Halo%20El-Roomey%20Travel,%20saya%20ingin%20konsultasi%20mengenai%20rencana%20perjalanan/wisata." target="_blank" class="btn btn-whatsapp-consult">Konsultasi Wisata <i class="fab fa-whatsapp"></i></a>
                 </div>
             </div>
-            
-            <!-- Quick Booking Card for Luxury Look & Quick Action -->
-            <div class="hero-quick-card reveal-item">
-                <div class="quick-card-title">
-                    <i class="fas fa-map-marked-alt text-gold"></i>
-                    <span>Cek Harga Perjalanan Anda</span>
+        </div>
+    </section>
+
+    <!-- FLOATING PRICE CHECKER (BETWEEN SLIDE 1 & SLIDE 2) -->
+    <div class="floating-checker-section" id="cek-harga">
+        <div class="container">
+            <div class="hero-quick-card reveal-item revealed">
+                <div class="quick-card-header">
+                    <div class="quick-card-title">
+                        <i class="fas fa-map-marked-alt text-gold"></i>
+                        <span>Cek Harga Perjalanan Anda</span>
+                    </div>
+                    <span class="quick-card-badge">Estimasi Tarif Instan</span>
                 </div>
                 <div class="quick-card-grid">
                     <div class="quick-field">
@@ -115,23 +125,21 @@
                             <option value="Carter Wisata">Carter Wisata</option>
                         </select>
                     </div>
-                    <div class="quick-field">
-                        <label for="quickJumlah">Jumlah Penumpang</label>
+                    <div class="quick-field quick-field-pax">
+                        <label for="quickJumlah">Penumpang</label>
                         <input id="quickJumlah" class="quick-input" type="number" min="1" value="1">
                     </div>
-                    <button type="button" id="quickSearchBtn" class="btn btn-gold quick-btn">
-                        <span>Cek Harga</span>
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
+                    <div class="quick-field quick-field-action">
+                        <button type="button" id="quickSearchBtn" class="btn btn-gold quick-btn">
+                            <span>Cek Harga</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="price-result-area" id="priceResultArea" style="display: none;"></div>
             </div>
         </div>
-        <div class="hero-scroll-down">
-            <span>Scroll kebawah untuk detail</span>
-            <div class="scroll-arrow"></div>
-        </div>
-    </section>
+    </div>
 
     <!-- SECTION KENAPA PILIH ELROOMEY -->
     <section class="features-section section-padding" id="keunggulan">
@@ -482,23 +490,39 @@
                     <span class="dot" data-slide="9"></span>
                 </div>
             </div>
-            </div>
-
-            <!-- Google Map -->
-            <div class="google-map-container reveal-item" style="border-radius: 12px; overflow: hidden; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); margin-top: 50px;">
-                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3953.352995614982!2d112.17647897500466!3d-7.752333392266518!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6a6c2500e1ef0915%3A0xa530efd924a9384c!2sElroomey%20Travel%20%7C%20Malang%20-%20Juanda%20Surabaya%20-%20Kediri!5e0!3m2!1sid!2sid!4v1780326493610!5m2!1sid!2sid" width="100%" height="400" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-            </div>
         </div>
     </section>
+
+    <!-- SECTION MAP LOKASI (PURE BLACK #000000) -->
+    <div class="map-section" id="lokasi">
+        <div class="container">
+            <div class="map-section-header">
+                <div class="map-header-badge">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Lokasi Resmi El-Roomey Travel</span>
+                </div>
+                <h2 class="map-section-title">Temukan Kami di Google Maps</h2>
+                <p class="map-section-subtitle">Kediri Kota, Jawa Timur — Melayani penjemputan door to door Kediri, Malang, Batu, Surabaya &amp; Bandara Juanda</p>
+            </div>
+            <div class="google-map-container reveal-item">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3953.352995614982!2d112.17647897500466!3d-7.752333392266518!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6a6c2500e1ef0915%3A0xa530efd924a9384c!2sElroomey%20Travel%20%7C%20Malang%20-%20Juanda%20Surabaya%20-%20Kediri!5e0!3m2!1sid!2sid!4v1780326493610!5m2!1sid!2sid" width="100%" height="420" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        </div>
+    </div>
 
     <!-- SECTION FORM PEMESANAN -->
     <section class="booking-section section-padding" id="pesan">
         <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Form Pemesanan</h2>
+                <div class="section-divider"></div>
+                <p class="section-subtitle">Lengkapi detail perjalanan Anda dan pantau estimasi biaya secara real-time di Live Invoice</p>
+            </div>
             <div class="booking-wrapper reveal-item">
                 <!-- KOLOM KIRI (70%): FORM PENDAFTARAN -->
                 <div class="booking-form-panel">
                     <form id="bookingForm" class="booking-form">
-                        <h3 class="form-title" style="margin-bottom: 20px; color: var(--gold); font-size: 1.5rem;">Data yang Perlu Diisi</h3>
+                        <h3 class="form-title">Data yang Perlu Diisi</h3>
                         
                         <div class="form-group-row">
                             <div class="form-group">
@@ -727,56 +751,60 @@
     </section>
 
     <!-- SECTION JADWAL -->
-    <section class="schedule-section section-padding bg-darker" id="jadwal">
+    <section class="schedule-section section-padding bg-soft" id="jadwal">
         <div class="container">
             <div class="section-header">
                 <h2 class="section-title">Jadwal Keberangkatan</h2>
                 <div class="section-divider"></div>
                 <p class="section-subtitle">Travel ke Bandara Juanda</p>
-                <p class="text-muted" style="margin-top: 15px; font-size: 0.9rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+                <p class="schedule-note">
                     Jadwal untuk penerbangan domestik. Untuk penerbangan internasional, sebaiknya memilih jadwal lebih awal. Paket Regular tidak bisa memilih jam pasti, tapi ikut estimasi penjemputan.
                 </p>
             </div>
             
-            <div class="schedule-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
-                <div class="schedule-card" style="background: var(--bg-primary); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow);">
-                    <h3 style="text-align: center; margin-bottom: 20px; color: var(--gold);">Dari Malang - Ke Juanda</h3>
-                    <table style="width: 100%; border-collapse: collapse; text-align: center;">
-                        <thead>
-                            <tr style="background: rgba(212, 175, 55, 0.1);">
-                                <th style="padding: 10px; border: 1px solid var(--border-color); color: var(--gold);">Jam Pesawat</th>
-                                <th style="padding: 10px; border: 1px solid var(--border-color); color: var(--gold);">Estimasi Jemput</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">06.00 - 08.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">01.00 - 03.00</td></tr>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">09.00 - 10.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">04.00 - 06.00</td></tr>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">10.00 - 12.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">06.00 - 08.00</td></tr>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">12.00 - 14.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">08.00 - 10.00</td></tr>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">14.00 - 16.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">10.00 - 12.00</td></tr>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">16.00 - 18.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">12.00 - 14.00</td></tr>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">18.00 - 20.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">14.00 - 16.00</td></tr>
-                        </tbody>
-                    </table>
+            <div class="schedule-grid">
+                <div class="schedule-card">
+                    <h3 class="schedule-card-title">Dari Malang - Ke Juanda</h3>
+                    <div class="schedule-table-wrap">
+                        <table class="schedule-table">
+                            <thead>
+                                <tr>
+                                    <th>Jam Pesawat</th>
+                                    <th>Estimasi Jemput</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>06.00 - 08.00</td><td>01.00 - 03.00</td></tr>
+                                <tr><td>09.00 - 10.00</td><td>04.00 - 06.00</td></tr>
+                                <tr><td>10.00 - 12.00</td><td>06.00 - 08.00</td></tr>
+                                <tr><td>12.00 - 14.00</td><td>08.00 - 10.00</td></tr>
+                                <tr><td>14.00 - 16.00</td><td>10.00 - 12.00</td></tr>
+                                <tr><td>16.00 - 18.00</td><td>12.00 - 14.00</td></tr>
+                                <tr><td>18.00 - 20.00</td><td>14.00 - 16.00</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <div class="schedule-card" style="background: var(--bg-primary); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow);">
-                    <h3 style="text-align: center; margin-bottom: 20px; color: var(--gold);">Dari Kediri - Ke Juanda</h3>
-                    <table style="width: 100%; border-collapse: collapse; text-align: center;">
-                        <thead>
-                            <tr style="background: rgba(212, 175, 55, 0.1);">
-                                <th style="padding: 10px; border: 1px solid var(--border-color); color: var(--gold);">Jam Pesawat</th>
-                                <th style="padding: 10px; border: 1px solid var(--border-color); color: var(--gold);">Estimasi Jemput</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">06.00 - 08.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">01.00 - 03.00</td></tr>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">09.00 - 10.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">04.00 - 06.00</td></tr>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">10.00 - 12.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">06.00 - 08.00</td></tr>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">12.00 - 14.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">08.00 - 10.00</td></tr>
-                            <tr><td style="padding: 10px; border: 1px solid var(--border-color);">13.00 - 15.00</td><td style="padding: 10px; border: 1px solid var(--border-color);">10.00 - 12.00</td></tr>
-                        </tbody>
-                    </table>
+                <div class="schedule-card">
+                    <h3 class="schedule-card-title">Dari Kediri - Ke Juanda</h3>
+                    <div class="schedule-table-wrap">
+                        <table class="schedule-table">
+                            <thead>
+                                <tr>
+                                    <th>Jam Pesawat</th>
+                                    <th>Estimasi Jemput</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>06.00 - 08.00</td><td>01.00 - 03.00</td></tr>
+                                <tr><td>09.00 - 10.00</td><td>04.00 - 06.00</td></tr>
+                                <tr><td>10.00 - 12.00</td><td>06.00 - 08.00</td></tr>
+                                <tr><td>12.00 - 14.00</td><td>08.00 - 10.00</td></tr>
+                                <tr><td>13.00 - 15.00</td><td>10.00 - 12.00</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
