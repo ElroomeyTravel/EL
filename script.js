@@ -324,6 +324,11 @@ let selectedBookingArmada = "";
 
 window.selectCar = function(carName) {
     selectedBookingArmada = carName || "";
+    const jkSelect = document.getElementById("jenisKendaraan");
+    if (jkSelect) {
+        const mapped = mapArmadaKey(carName);
+        jkSelect.value = ["Avanza", "Innova Reborn", "Hiace"].includes(mapped) ? mapped : "";
+    }
     if (typeof window.updateLiveInvoice === "function") {
         window.updateLiveInvoice();
     }
@@ -525,6 +530,11 @@ function renderInvoice(container, data) {
     if (catatanInput) catatanInput.value = `Armada: ${data.armada}`;
 
     selectedBookingArmada = data.armada || "";
+    const jkSelect = document.getElementById("jenisKendaraan");
+    if (jkSelect) {
+        const mapped = mapArmadaKey(data.armada);
+        jkSelect.value = ["Avanza", "Innova Reborn", "Hiace"].includes(mapped) ? mapped : "";
+    }
     updateKediriPickupLimit();
     if (typeof window.updateLiveInvoice === "function") {
         window.updateLiveInvoice();
@@ -695,7 +705,8 @@ function buildSheetsPayload(formData) {
     paketTravel: formData.paketTravel,
     paketPerjalanan: formData.paketPerjalanan,
     infoTravel: formData.infoTravel,
-    catatanTambahan: formData.catatanTambahan
+    catatanTambahan: formData.catatanTambahan,
+    hargaTravel: formData.hargaTravel || ""
   };
 }
 
@@ -781,6 +792,8 @@ function initBookingForm() {
         const paketTravel = document.getElementById("paketTravel").value;
         const paketJalan = document.getElementById("paketJalan").value;
         const infoTravel = document.getElementById("infoTravel").value;
+        const jenisKendaraan = document.getElementById("jenisKendaraan")?.value || selectedBookingArmada || "";
+        const rawHargaTravel = document.getElementById("hargaTravel")?.value.trim() || "";
         const catatan = document.getElementById("catatan").value.trim() || "-";
 
         if (isKediriPickup(jemput) && jam > "15:00") {
@@ -795,6 +808,16 @@ function initBookingForm() {
             day: 'numeric',
             month: 'long',
             year: 'numeric'
+        });
+
+        const pricing = calculateLiveInvoicePricing({
+            jemput,
+            tujuan,
+            jumlah,
+            paketTravel,
+            paketJalan,
+            jenisKendaraan,
+            hargaManual: rawHargaTravel
         });
 
         // Construct message template
@@ -814,9 +837,13 @@ Barang : ${barang}
 Jumlah Penumpang : ${jumlah}
 
 Paket Travel : ${paketTravel}
-Paket Perjalanan : ${paketJalan}
+Paket Perjalanan : ${paketJalan}${jenisKendaraan ? `\nJenis Kendaraan : ${jenisKendaraan}` : ""}
 Info Travel : ${infoTravel}
-Catatan Tambahan : ${catatan}`;
+Catatan Tambahan : ${catatan}
+
+Tarif Dasar : ${pricing.unitPrice}
+Total Pembayaran : ${pricing.totalPrice}
+Keterangan : ${pricing.note}`;
 
         // URL Encode compilation
         const encodedText = encodeURIComponent(textMessage);
@@ -835,7 +862,8 @@ Catatan Tambahan : ${catatan}`;
             paketTravel: paketTravel,
             paketPerjalanan: paketJalan,
             infoTravel: infoTravel,
-            catatanTambahan: catatan
+            catatanTambahan: catatan,
+            hargaTravel: rawHargaTravel
         };
         const sheetsResult = await kirimKeSheets(formData);
         if (!sheetsResult || !sheetsResult.ok) {
@@ -909,84 +937,180 @@ function mapArmadaKey(armadaName) {
     return "";
 }
 
-function calculateLiveInvoicePricing({ jemput, tujuan, jumlah, paketTravel }) {
-    const matchedAsal = matchKnownCity(jemput);
-    const matchedTujuan = matchKnownCity(tujuan);
-    const routeKey = matchedAsal && matchedTujuan ? `${matchedAsal}|${matchedTujuan}` : "";
-    const passengerCount = parseInt(jumlah, 10);
-    const validPassengers = !isNaN(passengerCount) && passengerCount > 0 ? passengerCount : 0;
+const CONSULT_ADMIN_TEXT = "Konsultasi Admin / Hubungi Admin";
+
+const BOOKING_REGULAR_PRICES = {
+    "Malang Kota|Bandara Juanda": 150000,
+    "Bandara Juanda|Malang Kota": 150000,
+    "Malang Kabupaten|Bandara Juanda": 170000,
+    "Bandara Juanda|Malang Kabupaten": 170000,
+    "Batu Kota|Bandara Juanda": 170000,
+    "Bandara Juanda|Batu Kota": 170000,
+    "Malang Kota|Surabaya Kota": 170000,
+    "Surabaya Kota|Malang Kota": 170000,
+    "Malang Kabupaten|Surabaya Kota": 180000,
+    "Surabaya Kota|Malang Kabupaten": 180000,
+    "Batu Kota|Surabaya Kota": 180000,
+    "Surabaya Kota|Batu Kota": 180000
+};
+
+const BOOKING_CARTER_DROP_PRICES = {
+    "Avanza": 500000,
+    "Innova Reborn": 700000,
+    "Hiace": 1350000
+};
+
+const REGULAR_TOLL_ADDON = 30000;
+const CARTER_DROP_TOLL_ADDON = 50000;
+
+function parseRupiahNumber(rawValue) {
+    if (rawValue === null || rawValue === undefined) return 0;
+    const digits = String(rawValue).replace(/\D/g, "");
+    if (!digits) return 0;
+    const num = parseInt(digits, 10);
+    return !isNaN(num) && num > 0 ? num : 0;
+}
+
+function formatRupiahInputValue(rawValue) {
+    const num = parseRupiahNumber(rawValue);
+    return num > 0 ? formatRupiah(num) : "";
+}
+
+function matchBookingCity(rawText) {
+    if (!rawText) return "";
+    const lower = String(rawText).toLowerCase().trim();
+    if (!lower) return "";
+    if (lower.includes("juanda")) return "Bandara Juanda";
+    if (
+        lower.includes("malang kabupaten") ||
+        lower.includes("kab. malang") ||
+        lower.includes("kabupaten malang") ||
+        lower.includes("kab malang")
+    ) {
+        return "Malang Kabupaten";
+    }
+    if (lower.includes("malang")) return "Malang Kota";
+    if (lower.includes("batu")) return "Batu Kota";
+    if (lower.includes("surabaya")) return "Surabaya Kota";
+    return "";
+}
+
+function calculateLiveInvoicePricing({ jemput, tujuan, jumlah, paketTravel, paketJalan, jenisKendaraan, hargaManual }) {
+    const manualAmount = parseRupiahNumber(hargaManual);
+    if (manualAmount > 0) {
+        const formattedManual = formatRupiah(manualAmount);
+        return {
+            unitPrice: formattedManual,
+            totalPrice: formattedManual,
+            note: "Harga manual (disesuaikan oleh Admin)",
+            isManual: true
+        };
+    }
 
     if (!paketTravel) {
         return {
             unitPrice: "-",
             totalPrice: "-",
-            note: "Pilih paket travel untuk melihat estimasi"
+            note: "Pilih paket travel untuk melihat rincian"
         };
     }
 
     if (paketTravel === "Carter PP" || paketTravel === "Carter Wisata") {
         return {
-            unitPrice: "Konsultasi Admin",
-            totalPrice: "Konsultasi Admin",
-            note: `Tarif ${paketTravel} menyesuaikan rute, armada & durasi`
+            unitPrice: CONSULT_ADMIN_TEXT,
+            totalPrice: CONSULT_ADMIN_TEXT,
+            note: `Tarif ${paketTravel} memerlukan konsultasi langsung dengan Admin`
         };
     }
 
+    const matchedAsal = matchBookingCity(jemput);
+    const matchedTujuan = matchBookingCity(tujuan);
+    const routeKey = matchedAsal && matchedTujuan ? `${matchedAsal}|${matchedTujuan}` : "";
+    const hasToll = (paketJalan || "").toLowerCase().includes("via toll");
+    const passengerCount = parseInt(jumlah, 10);
+    const validPassengers = !isNaN(passengerCount) && passengerCount > 0 ? passengerCount : 0;
+
     if (paketTravel === "Regular Gabung") {
-        const unitPrice = routeKey ? regularPrices[routeKey] : null;
-        if (unitPrice) {
-            const count = validPassengers || 1;
-            const total = unitPrice * count;
+        if (!jemput || !tujuan) {
             return {
-                unitPrice: `${formatRupiah(unitPrice)} / org`,
-                totalPrice: formatRupiah(total),
-                note: `Tarif Regular (${matchedAsal} → ${matchedTujuan}${validPassengers ? ` × ${count} org` : ""}). Belum termasuk toll`
+                unitPrice: "-",
+                totalPrice: "-",
+                note: "Isi alamat jemput & tujuan untuk cek tarif"
             };
         }
+
+        const basePrice = routeKey ? BOOKING_REGULAR_PRICES[routeKey] : null;
+        if (basePrice) {
+            const tollFee = hasToll ? REGULAR_TOLL_ADDON : 0;
+            const unitWithToll = basePrice + tollFee;
+            const count = validPassengers || 1;
+            const total = unitWithToll * count;
+            return {
+                unitPrice: count > 1 ? `${formatRupiah(unitWithToll)} / org` : formatRupiah(unitWithToll),
+                totalPrice: formatRupiah(total),
+                note: `Tarif Regular (${matchedAsal} → ${matchedTujuan}${hasToll ? ", +Toll Rp 30.000" : ", Nontoll"}${count > 1 ? ` × ${count} org` : ""})`
+            };
+        }
+
         return {
-            unitPrice: jemput && tujuan ? "Konsultasi Admin" : "-",
-            totalPrice: jemput && tujuan ? "Konsultasi Admin" : "-",
-            note: jemput && tujuan
-                ? "Rute ini memerlukan konfirmasi tarif dengan Admin"
-                : "Isi alamat jemput & tujuan untuk cek tarif"
+            unitPrice: CONSULT_ADMIN_TEXT,
+            totalPrice: CONSULT_ADMIN_TEXT,
+            note: "Rute di luar daftar harga resmi. Silakan hubungi Admin"
         };
     }
 
     if (paketTravel === "Carter Drop") {
-        const carterRoute = routeKey ? carterPrices[routeKey] : null;
-        if (carterRoute) {
-            const armadaKey = mapArmadaKey(selectedBookingArmada);
-            if (armadaKey && carterRoute[armadaKey] !== null && carterRoute[armadaKey] !== undefined) {
-                const price = carterRoute[armadaKey];
-                return {
-                    unitPrice: formatRupiah(price),
-                    totalPrice: formatRupiah(price),
-                    note: `Carter Drop ${armadaKey} (${matchedAsal} → ${matchedTujuan}). Termasuk toll`
-                };
-            }
-            const availablePrices = Object.values(carterRoute).filter(v => typeof v === "number");
-            if (availablePrices.length > 0) {
-                const minPrice = Math.min(...availablePrices);
-                return {
-                    unitPrice: `Mulai ${formatRupiah(minPrice)}`,
-                    totalPrice: `Mulai ${formatRupiah(minPrice)}`,
-                    note: `Carter Drop (${matchedAsal} → ${matchedTujuan}). Harga menyesuaikan armada, termasuk toll`
-                };
-            }
+        if (!jemput || !tujuan) {
+            return {
+                unitPrice: "-",
+                totalPrice: "-",
+                note: "Isi alamat jemput & tujuan untuk cek tarif"
+            };
         }
+
+        const isMalangKotaJuanda =
+            routeKey === "Malang Kota|Bandara Juanda" ||
+            routeKey === "Bandara Juanda|Malang Kota";
+
+        if (!isMalangKotaJuanda) {
+            return {
+                unitPrice: CONSULT_ADMIN_TEXT,
+                totalPrice: CONSULT_ADMIN_TEXT,
+                note: "Rute Carter Drop di luar Malang Kota – Juanda memerlukan konsultasi Admin"
+            };
+        }
+
+        const armadaKey = mapArmadaKey(jenisKendaraan || selectedBookingArmada);
+        if (!armadaKey) {
+            return {
+                unitPrice: "-",
+                totalPrice: "-",
+                note: "Pilih jenis kendaraan (Avanza / Innova Reborn / Hiace)"
+            };
+        }
+
+        const baseCarter = BOOKING_CARTER_DROP_PRICES[armadaKey];
+        if (!baseCarter) {
+            return {
+                unitPrice: CONSULT_ADMIN_TEXT,
+                totalPrice: CONSULT_ADMIN_TEXT,
+                note: "Jenis kendaraan ini memerlukan konsultasi Admin"
+            };
+        }
+
+        const tollFee = hasToll ? CARTER_DROP_TOLL_ADDON : 0;
+        const total = baseCarter + tollFee;
         return {
-            unitPrice: jemput && tujuan ? "Konsultasi Admin" : "-",
-            totalPrice: jemput && tujuan ? "Konsultasi Admin" : "-",
-            note: jemput && tujuan
-                ? "Rute Carter Drop ini memerlukan konfirmasi Admin"
-                : "Isi alamat jemput & tujuan untuk cek tarif"
+            unitPrice: formatRupiah(total),
+            totalPrice: formatRupiah(total),
+            note: `Carter Drop ${armadaKey} (${matchedAsal} → ${matchedTujuan}${hasToll ? ", +Toll Rp 50.000" : ", Nontoll"})`
         };
     }
 
     return {
-        unitPrice: "-",
-        totalPrice: "-",
-        note: "Menunggu detail paket & rute"
+        unitPrice: CONSULT_ADMIN_TEXT,
+        totalPrice: CONSULT_ADMIN_TEXT,
+        note: "Silakan hubungi Admin untuk informasi harga"
     };
 }
 
@@ -1032,6 +1156,9 @@ function initLiveInvoice() {
         const barang = document.getElementById("barang")?.value.trim() || "";
         const paketTravel = document.getElementById("paketTravel")?.value || "";
         const paketJalan = document.getElementById("paketJalan")?.value || "";
+        const jenisKendaraanInput = document.getElementById("jenisKendaraan");
+        const jenisKendaraan = jenisKendaraanInput?.value || selectedBookingArmada || "";
+        const hargaManual = document.getElementById("hargaTravel")?.value.trim() || "";
         const catatan = document.getElementById("catatan")?.value.trim() || "";
 
         let jadwalText = "";
@@ -1065,8 +1192,8 @@ function initLiveInvoice() {
         const armadaRow = document.getElementById("invArmadaRow");
         const armadaEl = document.getElementById("invArmada");
         if (armadaRow && armadaEl) {
-            armadaRow.style.display = selectedBookingArmada ? "flex" : "none";
-            armadaEl.textContent = selectedBookingArmada || "-";
+            armadaRow.style.display = jenisKendaraan ? "flex" : "none";
+            armadaEl.textContent = jenisKendaraan || "-";
         }
 
         const catatanRow = document.getElementById("invCatatanRow");
@@ -1076,7 +1203,15 @@ function initLiveInvoice() {
             catatanEl.textContent = catatan || "-";
         }
 
-        const pricing = calculateLiveInvoicePricing({ jemput, tujuan, jumlah, paketTravel });
+        const pricing = calculateLiveInvoicePricing({
+            jemput,
+            tujuan,
+            jumlah,
+            paketTravel,
+            paketJalan,
+            jenisKendaraan,
+            hargaManual
+        });
         setLiveInvoiceField("invHargaSatuan", pricing.unitPrice === "-" ? "" : pricing.unitPrice, "-");
 
         const ketEl = document.getElementById("invKeteranganHarga");
@@ -1087,6 +1222,25 @@ function initLiveInvoice() {
     };
 
     window.updateLiveInvoice = updateLiveInvoice;
+
+    const jenisKendaraanSelect = document.getElementById("jenisKendaraan");
+    if (jenisKendaraanSelect) {
+        jenisKendaraanSelect.addEventListener("change", () => {
+            selectedBookingArmada = jenisKendaraanSelect.value || "";
+            updateLiveInvoice();
+        });
+    }
+
+    const hargaTravelInput = document.getElementById("hargaTravel");
+    if (hargaTravelInput) {
+        hargaTravelInput.addEventListener("input", () => {
+            const formatted = formatRupiahInputValue(hargaTravelInput.value);
+            if (hargaTravelInput.value !== formatted) {
+                hargaTravelInput.value = formatted;
+            }
+            updateLiveInvoice();
+        });
+    }
 
     const formControls = form.querySelectorAll("input, select, textarea");
     formControls.forEach(control => {
@@ -1108,6 +1262,8 @@ function initLiveInvoice() {
             const barang = document.getElementById("barang")?.value.trim() || "-";
             const paketTravel = document.getElementById("paketTravel")?.value || "-";
             const paketJalan = document.getElementById("paketJalan")?.value || "-";
+            const jenisKendaraan = document.getElementById("jenisKendaraan")?.value || selectedBookingArmada || "";
+            const rawHargaTravel = document.getElementById("hargaTravel")?.value.trim() || "";
             const catatan = document.getElementById("catatan")?.value.trim() || "-";
 
             let formattedTanggal = tanggal;
@@ -1122,7 +1278,10 @@ function initLiveInvoice() {
                 jemput: jemput === "-" ? "" : jemput,
                 tujuan: tujuan === "-" ? "" : tujuan,
                 jumlah: jumlah === "-" ? "" : jumlah,
-                paketTravel: paketTravel === "-" ? "" : paketTravel
+                paketTravel: paketTravel === "-" ? "" : paketTravel,
+                paketJalan: paketJalan === "-" ? "" : paketJalan,
+                jenisKendaraan,
+                hargaManual: rawHargaTravel
             });
 
             const summaryMsg =
@@ -1138,7 +1297,7 @@ function initLiveInvoice() {
                 `Barang Bawaan: ${barang}\n` +
                 `Paket Travel: ${paketTravel}\n` +
                 `Paket Perjalanan: ${paketJalan}\n` +
-                (selectedBookingArmada ? `Armada: ${selectedBookingArmada}\n` : "") +
+                (jenisKendaraan ? `Jenis Kendaraan: ${jenisKendaraan}\n` : "") +
                 `Catatan: ${catatan}\n\n` +
                 `Tarif Dasar: ${pricing.unitPrice}\n` +
                 `Total Pembayaran: ${pricing.totalPrice}\n` +
@@ -1178,7 +1337,8 @@ function initLiveInvoice() {
                     paketTravel: rawPaketTravel,
                     paketPerjalanan: rawPaketJalan,
                     infoTravel: rawInfoTravel || "-",
-                    catatanTambahan: catatan
+                    catatanTambahan: catatan,
+                    hargaTravel: rawHargaTravel
                 });
             }
 
