@@ -115,7 +115,7 @@ function openWhatsAppDirect(encodedText = "") {
 function initDirectWhatsAppLinks() {
     document.addEventListener("click", (e) => {
         const anchor = e.target.closest('a[href*="wa.me/"]');
-        if (!anchor) return;
+        if (!anchor || anchor.getAttribute("data-direct-wa") === "true") return;
         const href = anchor.getAttribute("href") || "";
         const match = href.match(/wa\.me\/(\d+)(?:\?text=(.*))?$/);
         if (!match) return;
@@ -776,8 +776,12 @@ function initBookingForm() {
 
     initLiveInvoice();
 
+    let isBookingSubmitting = false;
+
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
+        if (isBookingSubmitting) return;
+        isBookingSubmitting = true;
         
         // Retrieve values
         const tanggal = document.getElementById("tanggal").value;
@@ -799,6 +803,7 @@ function initBookingForm() {
         if (isKediriPickup(jemput) && jam > "15:00") {
             alert("Jadwal keberangkatan dari Kediri maksimal pukul 15.00.");
             document.getElementById("jam").focus();
+            isBookingSubmitting = false;
             return;
         }
 
@@ -847,6 +852,17 @@ Keterangan : ${pricing.note}`;
 
         // URL Encode compilation
         const encodedText = encodeURIComponent(textMessage);
+        const targetWhatsAppUrl = buildWhatsAppUrl(encodedText);
+
+        // Buka tab WhatsApp langsung dari gesture klik pada desktop agar tidak diblokir popup blocker
+        let waTab = null;
+        if (!isMobileDevice()) {
+            try {
+                waTab = window.open("about:blank", "_blank");
+            } catch (openErr) {
+                waTab = null;
+            }
+        }
 
         // Kirim data ke Google Sheets terlebih dahulu
         const formData = {
@@ -866,10 +882,17 @@ Keterangan : ${pricing.note}`;
             hargaTravel: rawHargaTravel
         };
         const waBtn = document.getElementById("waBookingBtn");
+        const fallbackBox = document.getElementById("waFallbackBox");
+        const fallbackLink = document.getElementById("waFallbackLink");
+        if (fallbackBox) fallbackBox.style.display = "none";
         if (waBtn) waBtn.disabled = true;
+
         try {
             const sheetsResult = await kirimKeSheets(formData);
-            if (!sheetsResult || !sheetsResult.ok) {
+            if (!sheetsResult || sheetsResult.ok !== true) {
+                if (waTab && !waTab.closed) {
+                    waTab.close();
+                }
                 alert(
                     "Gagal menyimpan data booking ke Google Sheets: " +
                     (sheetsResult && sheetsResult.error ? sheetsResult.error : "Terjadi kesalahan koneksi.") +
@@ -878,8 +901,17 @@ Keterangan : ${pricing.note}`;
                 return;
             }
 
-            openWhatsAppDirect(encodedText);
+            if (fallbackLink) fallbackLink.href = targetWhatsAppUrl;
+            if (fallbackBox) fallbackBox.style.display = "block";
+
+            if (waTab && !waTab.closed) {
+                waTab.location.href = targetWhatsAppUrl;
+                try { waTab.focus(); } catch (focusErr) {}
+            } else {
+                openWhatsAppDirect(encodedText);
+            }
         } finally {
+            isBookingSubmitting = false;
             if (waBtn) waBtn.disabled = false;
         }
     });
