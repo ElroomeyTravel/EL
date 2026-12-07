@@ -865,17 +865,23 @@ Keterangan : ${pricing.note}`;
             catatanTambahan: catatan,
             hargaTravel: rawHargaTravel
         };
-        const sheetsResult = await kirimKeSheets(formData);
-        if (!sheetsResult || !sheetsResult.ok) {
-            alert(
-                "Gagal menyimpan data booking ke Google Sheets: " +
-                (sheetsResult && sheetsResult.error ? sheetsResult.error : "Terjadi kesalahan koneksi.") +
-                "\n\nSilakan coba kirim lagi."
-            );
-            return;
-        }
+        const waBtn = document.getElementById("waBookingBtn");
+        if (waBtn) waBtn.disabled = true;
+        try {
+            const sheetsResult = await kirimKeSheets(formData);
+            if (!sheetsResult || !sheetsResult.ok) {
+                alert(
+                    "Gagal menyimpan data booking ke Google Sheets: " +
+                    (sheetsResult && sheetsResult.error ? sheetsResult.error : "Terjadi kesalahan koneksi.") +
+                    "\n\nSilakan coba kirim lagi."
+                );
+                return;
+            }
 
-        openWhatsAppDirect(encodedText);
+            openWhatsAppDirect(encodedText);
+        } finally {
+            if (waBtn) waBtn.disabled = false;
+        }
     });
 }
 
@@ -1247,116 +1253,6 @@ function initLiveInvoice() {
         control.addEventListener("input", updateLiveInvoice);
         control.addEventListener("change", updateLiveInvoice);
     });
-
-    const liveWaBtn = document.getElementById("liveInvoiceWaBtn");
-    if (liveWaBtn) {
-        liveWaBtn.addEventListener("click", async () => {
-            const tanggal = document.getElementById("tanggal")?.value || "-";
-            const jam = document.getElementById("jam")?.value || "-";
-            const kodePesawat = document.getElementById("kodePesawat")?.value.trim() || "-";
-            const nama = document.getElementById("nama")?.value.trim() || "-";
-            const noWa = document.getElementById("noWa")?.value.trim() || "-";
-            const jumlah = document.getElementById("jumlah")?.value.trim() || "-";
-            const jemput = document.getElementById("jemput")?.value.trim() || "-";
-            const tujuan = document.getElementById("tujuan")?.value.trim() || "-";
-            const barang = document.getElementById("barang")?.value.trim() || "-";
-            const paketTravel = document.getElementById("paketTravel")?.value || "-";
-            const paketJalan = document.getElementById("paketJalan")?.value || "-";
-            const jenisKendaraan = document.getElementById("jenisKendaraan")?.value || selectedBookingArmada || "";
-            const rawHargaTravel = document.getElementById("hargaTravel")?.value.trim() || "";
-            const catatan = document.getElementById("catatan")?.value.trim() || "-";
-
-            let formattedTanggal = tanggal;
-            if (tanggal && tanggal !== "-") {
-                const d = new Date(tanggal);
-                if (!isNaN(d.getTime())) {
-                    formattedTanggal = d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-                }
-            }
-
-            const pricing = calculateLiveInvoicePricing({
-                jemput: jemput === "-" ? "" : jemput,
-                tujuan: tujuan === "-" ? "" : tujuan,
-                jumlah: jumlah === "-" ? "" : jumlah,
-                paketTravel: paketTravel === "-" ? "" : paketTravel,
-                paketJalan: paketJalan === "-" ? "" : paketJalan,
-                jenisKendaraan,
-                hargaManual: rawHargaTravel
-            });
-
-            const summaryMsg =
-                `Halo ElRoomey Travel, berikut ringkasan Live Invoice pemesanan saya:\n\n` +
-                `No. Invoice: ${sessionInvoiceNo}\n` +
-                `Nama: ${nama}\n` +
-                `No. WA: ${noWa}\n` +
-                `Tanggal & Jam: ${formattedTanggal} (${jam})\n` +
-                `Kode Pesawat/Kapal: ${kodePesawat}\n` +
-                `Jemput: ${jemput}\n` +
-                `Tujuan: ${tujuan}\n` +
-                `Jumlah Penumpang: ${jumlah}\n` +
-                `Barang Bawaan: ${barang}\n` +
-                `Paket Travel: ${paketTravel}\n` +
-                `Paket Perjalanan: ${paketJalan}\n` +
-                (jenisKendaraan ? `Jenis Kendaraan: ${jenisKendaraan}\n` : "") +
-                `Catatan: ${catatan}\n\n` +
-                `Tarif Dasar: ${pricing.unitPrice}\n` +
-                `Total Pembayaran: ${pricing.totalPrice}\n` +
-                `Keterangan: ${pricing.note}`;
-
-            const encodedSummary = encodeURIComponent(summaryMsg);
-
-            // Jika seluruh field wajib booking sudah terisi lengkap, ikut catat ke Google Sheets
-            const rawTanggal = document.getElementById("tanggal")?.value || "";
-            const rawJam = document.getElementById("jam")?.value || "";
-            const rawNama = document.getElementById("nama")?.value.trim() || "";
-            const rawNoWa = document.getElementById("noWa")?.value.trim() || "";
-            const rawJumlah = document.getElementById("jumlah")?.value.trim() || "";
-            const rawJemput = document.getElementById("jemput")?.value.trim() || "";
-            const rawTujuan = document.getElementById("tujuan")?.value.trim() || "";
-            const rawPaketTravel = document.getElementById("paketTravel")?.value || "";
-            const rawPaketJalan = document.getElementById("paketJalan")?.value || "";
-            const rawInfoTravel = document.getElementById("infoTravel")?.value || "";
-
-            let sheetsPromise = null;
-            if (
-                rawTanggal && rawJam && rawNama && rawNoWa &&
-                rawJumlah && rawJemput && rawTujuan &&
-                rawPaketTravel && rawPaketJalan &&
-                !(isKediriPickup(rawJemput) && rawJam > "15:00")
-            ) {
-                sheetsPromise = kirimKeSheets({
-                    tanggalKeberangkatan: rawTanggal,
-                    jamPenjemputan: rawJam,
-                    kodePesawat: kodePesawat,
-                    namaPemesan: rawNama,
-                    noWhatsapp: rawNoWa,
-                    jumlahPenumpang: rawJumlah,
-                    alamatJemput: rawJemput,
-                    alamatTujuan: rawTujuan,
-                    barangBawaan: barang,
-                    paketTravel: rawPaketTravel,
-                    paketPerjalanan: rawPaketJalan,
-                    infoTravel: rawInfoTravel || "-",
-                    catatanTambahan: catatan,
-                    hargaTravel: rawHargaTravel
-                });
-            }
-
-            if (sheetsPromise) {
-                const sheetsResult = await sheetsPromise;
-                if (!sheetsResult || !sheetsResult.ok) {
-                    alert(
-                        "Gagal menyimpan data booking ke Google Sheets: " +
-                        (sheetsResult && sheetsResult.error ? sheetsResult.error : "Terjadi kesalahan koneksi.") +
-                        "\n\nSilakan coba kirim lagi."
-                    );
-                    return;
-                }
-            }
-
-            openWhatsAppDirect(encodedSummary);
-        });
-    }
 
     updateLiveInvoice();
 }
