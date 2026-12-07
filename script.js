@@ -95,18 +95,13 @@ document.addEventListener("DOMContentLoaded", () => {
     initDirectWhatsAppLinks();
 });
 
-// --- DIRECT WHATSAPP HELPERS (DESKTOP WEB / MOBILE APP) ---
+// --- DIRECT WHATSAPP HELPERS (DIRECT SAME-TAB NAVIGATION) ---
 function isMobileDevice() {
     return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
 }
 
 function buildWhatsAppUrl(encodedText = "") {
     const phone = CONFIG.whatsappNumber;
-    if (!isMobileDevice()) {
-        return encodedText
-            ? `https://web.whatsapp.com/send?phone=${phone}&text=${encodedText}`
-            : `https://web.whatsapp.com/send?phone=${phone}`;
-    }
     return encodedText
         ? `https://wa.me/${phone}?text=${encodedText}`
         : `https://wa.me/${phone}`;
@@ -114,11 +109,7 @@ function buildWhatsAppUrl(encodedText = "") {
 
 function openWhatsAppDirect(encodedText = "") {
     const targetUrl = buildWhatsAppUrl(encodedText);
-    if (isMobileDevice()) {
-        window.location.href = targetUrl;
-    } else {
-        window.open(targetUrl, "_blank", "noopener,noreferrer");
-    }
+    window.location.href = targetUrl;
 }
 
 function initDirectWhatsAppLinks() {
@@ -686,7 +677,7 @@ function smoothScrollTo(targetSelector) {
 }
 
 // --- KIRIM DATA KE GOOGLE SHEETS ---
-const GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz4wfYs6aHcrVBT0xAtUjD5zwcNdpkJqHh6PdWi2uqMwKlfYZunRQa-QBvTKexcC6VY/exec";
+const GOOGLE_SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyQFhXOeyvzaQlxbJ1pwHlC8Yy9Q0yR4HZBF3Pz3zDIHWE5J2UtouA7Sz0HNxdH5mp2/exec";
 let lastSentSheetsSignature = "";
 let lastSentSheetsTime = 0;
 
@@ -724,7 +715,6 @@ async function kirimKeSheets(formData) {
     const response = await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
       method: "POST",
       mode: "cors",
-      keepalive: true,
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: payloadJson
     });
@@ -734,32 +724,18 @@ async function kirimKeSheets(formData) {
     }
 
     const result = await response.json();
-    if (!result || !result.ok) {
+    if (!result || result.ok !== true) {
       throw new Error((result && result.error) || "Apps Script mengembalikan status gagal.");
     }
     return result;
   } catch (err) {
-    console.error("Gagal kirim ke Sheets via fetch CORS, mencoba fallback:", err);
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
-        const blob = new Blob([payloadJson], { type: "text/plain;charset=utf-8" });
-        if (navigator.sendBeacon(GOOGLE_SHEETS_WEBAPP_URL, blob)) {
-          return { ok: true, fallback: "sendBeacon" };
-        }
-      }
-      await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
-        method: "POST",
-        mode: "no-cors",
-        keepalive: true,
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: payloadJson
-      });
-      return { ok: true, fallback: "no-cors" };
-    } catch (fallbackErr) {
-      lastSentSheetsSignature = "";
-      console.error("Gagal kirim ke Sheets:", fallbackErr);
-      return { ok: false, error: fallbackErr.message };
-    }
+    lastSentSheetsSignature = "";
+    lastSentSheetsTime = 0;
+    console.error("Gagal kirim ke Sheets:", err);
+    return {
+      ok: false,
+      error: err && err.message ? err.message : "Gagal menghubungi server booking."
+    };
   }
 }
 
@@ -861,13 +837,14 @@ Catatan Tambahan : ${catatan}`;
             infoTravel: infoTravel,
             catatanTambahan: catatan
         };
-        const sheetsPromise = kirimKeSheets(formData);
-
-        if (isMobileDevice()) {
-            await Promise.race([
-                sheetsPromise,
-                new Promise(resolve => setTimeout(resolve, 1800))
-            ]);
+        const sheetsResult = await kirimKeSheets(formData);
+        if (!sheetsResult || !sheetsResult.ok) {
+            alert(
+                "Gagal menyimpan data booking ke Google Sheets: " +
+                (sheetsResult && sheetsResult.error ? sheetsResult.error : "Terjadi kesalahan koneksi.") +
+                "\n\nSilakan coba kirim lagi."
+            );
+            return;
         }
 
         openWhatsAppDirect(encodedText);
@@ -1205,11 +1182,16 @@ function initLiveInvoice() {
                 });
             }
 
-            if (sheetsPromise && isMobileDevice()) {
-                await Promise.race([
-                    sheetsPromise,
-                    new Promise(resolve => setTimeout(resolve, 1800))
-                ]);
+            if (sheetsPromise) {
+                const sheetsResult = await sheetsPromise;
+                if (!sheetsResult || !sheetsResult.ok) {
+                    alert(
+                        "Gagal menyimpan data booking ke Google Sheets: " +
+                        (sheetsResult && sheetsResult.error ? sheetsResult.error : "Terjadi kesalahan koneksi.") +
+                        "\n\nSilakan coba kirim lagi."
+                    );
+                    return;
+                }
             }
 
             openWhatsAppDirect(encodedSummary);
