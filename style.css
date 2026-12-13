@@ -1688,25 +1688,49 @@ section[id],
     text-align: center;
 }
 
+.booking-confirm-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 6px 0 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(198, 161, 91, 0.12);
+    border: 1px solid rgba(198, 161, 91, 0.38);
+    color: var(--navy-dark);
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.booking-confirm-note i {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
 @media (max-width: 991px) {
     .booking-wrapper {
         grid-template-columns: 1fr;
         padding: 28px 24px;
         gap: 24px;
     }
-    .booking-sidebar-panel {
+    .booking-sidebar-panel,
+    .booking-form-panel,
+    .booking-form {
         display: contents;
     }
     .booking-guide-card {
         order: 1;
     }
-    .booking-form-panel {
+    .booking-fields-card {
         order: 2;
-        padding: 0;
     }
     .live-invoice-card {
         order: 3;
         position: static;
+    }
+    .booking-submit-group {
+        order: 4;
     }
 }
 

@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=20261213">
+    <link rel="stylesheet" href="style.css?v=20261213b">
 </head>
 <body>
 
@@ -66,7 +66,8 @@
                 <!-- KOLOM KIRI (70%): FORM PENDAFTARAN -->
                 <div class="booking-form-panel">
                     <form id="bookingForm" class="booking-form">
-                        <h3 class="form-title">Data yang Perlu Diisi</h3>
+                        <div class="booking-fields-card">
+                            <h3 class="form-title">Data yang Perlu Diisi</h3>
 
                         <div class="form-group-row">
                             <div class="form-group">
@@ -174,15 +175,22 @@
                             <label for="catatan"><i class="fas fa-comment-alt text-gold"></i> Catatan Tambahan (Opsional)</label>
                             <textarea id="catatan" rows="3" placeholder="Masukkan instruksi khusus..." class="form-input form-textarea"></textarea>
                         </div>
+                        </div>
 
-                        <button type="submit" id="waBookingBtn" class="btn btn-gold btn-block btn-large" style="text-align: center;">
-                            KIRIM WHATSAPP KE ADMIN <i class="fab fa-whatsapp" style="margin-left: 8px;"></i>
-                        </button>
-                        <div id="waFallbackBox" style="display: none; margin-top: 12px; padding: 12px; border-radius: 8px; background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.4); text-align: center;">
-                            <p style="margin: 0 0 8px; font-size: 0.9rem;">Data booking sudah tersimpan. Jika WhatsApp belum terbuka otomatis, klik tautan di bawah:</p>
-                            <a id="waFallbackLink" href="#" target="_blank" rel="noopener noreferrer" data-direct-wa="true" class="btn btn-whatsapp-result" style="display: inline-flex; align-items: center; gap: 8px;">
-                                <i class="fab fa-whatsapp"></i> Buka WhatsApp Admin Sekarang
-                            </a>
+                        <div class="booking-submit-group">
+                            <p class="booking-confirm-note">
+                                <i class="fas fa-circle-check text-gold"></i>
+                                <span>Pastikan sekali lagi data Anda benar dan sesuai. Jika sudah yakin, klik Kirim.</span>
+                            </p>
+                            <button type="submit" id="waBookingBtn" class="btn btn-gold btn-block btn-large" style="text-align: center;">
+                                KIRIM WHATSAPP KE ADMIN <i class="fab fa-whatsapp" style="margin-left: 8px;"></i>
+                            </button>
+                            <div id="waFallbackBox" style="display: none; margin-top: 12px; padding: 12px; border-radius: 8px; background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.4); text-align: center;">
+                                <p style="margin: 0 0 8px; font-size: 0.9rem;">Data booking sudah tersimpan. Jika WhatsApp belum terbuka otomatis, klik tautan di bawah:</p>
+                                <a id="waFallbackLink" href="#" target="_blank" rel="noopener noreferrer" data-direct-wa="true" class="btn btn-whatsapp-result" style="display: inline-flex; align-items: center; gap: 8px;">
+                                    <i class="fab fa-whatsapp"></i> Buka WhatsApp Admin Sekarang
+                                </a>
+                            </div>
                         </div>
                     </form>
                 </div>
