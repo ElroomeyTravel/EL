@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>El-Roomey Travel — Admin Analytics Dashboard</title>
+    <link rel="icon" type="image/jpeg" href="assets/Elroomey.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css?v=20261204">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <!-- SERVER-VERIFIED ADMIN LOGIN GATE -->
+    <section class="login-gate" id="loginGate">
+        <div class="login-shell">
+            <div class="login-card">
+                <div class="login-brand">
+                    <div class="brand-mark">EL</div>
+                    <div>
+                        <h1>EL-ROOMEY TRAVEL</h1>
+                        <span>Admin Business Analytics</span>
+                    </div>
+                </div>
+
+                <div class="login-heading">
+                    <h2>Masuk ke Dashboard Admin</h2>
+                    <p>Autentikasi diverifikasi di server Google Apps Script. Hanya untuk pengelola resmi El-Roomey Travel.</p>
+                </div>
+
+                <div id="loginAlert" class="admin-alert" role="alert" style="display: none;"></div>
+
+                <form id="adminLoginForm" autocomplete="off">
+                    <div class="admin-field">
+                        <label for="loginUsername"><i class="fas fa-user-shield"></i> Username Admin</label>
+                        <input type="text" id="loginUsername" required placeholder="Masukkan username admin" autocomplete="username">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="loginPassword"><i class="fas fa-lock"></i> Password</label>
+                        <div class="password-wrap">
+                            <input type="password" id="loginPassword" required placeholder="Masukkan password" autocomplete="current-password">
+                            <button type="button" id="togglePasswordBtn" class="icon-btn" aria-label="Tampilkan atau sembunyikan password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <details class="endpoint-config">
+                        <summary><i class="fas fa-server"></i> Pengaturan Endpoint Apps Script</summary>
+                        <div class="admin-field" style="margin-top: 10px; margin-bottom: 0;">
+                            <label for="loginBackendUrlInput">URL Web App Google Apps Script</label>
+                            <input type="url" id="loginBackendUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+                        </div>
+                    </details>
+
+                    <button type="submit" id="loginSubmitBtn" class="btn-primary btn-block">
+                        <span>Masuk ke Dashboard</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="login-footer">
+                    <a href="index.html"><i class="fas fa-arrow-left"></i> Website Pelanggan</a>
+                    <span class="security-note"><i class="fas fa-shield-halved"></i> Sesi terenkripsi &amp; berbatas waktu</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN DASHBOARD SHELL (HIDDEN UNTIL SERVER AUTH SUCCEEDS) -->
+    <div class="dashboard-layout" id="dashboardShell" style="display: none;">
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- SIDEBAR (~20%) -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-brand">
+                <div class="brand-mark">EL</div>
+                <div class="sidebar-brand-text">
+                    <h2>EL-ROOMEY TRAVEL</h2>
+                    <span>Business Analytics</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Menu Admin Dashboard">
+                <button class="nav-item active" data-tab="overview"><i class="fas fa-chart-pie"></i> Overview</button>
+                <button class="nav-item" data-tab="bookings"><i class="fas fa-clipboard-list"></i> Data Booking</button>
+                <button class="nav-item" data-tab="passengers"><i class="fas fa-users"></i> Passenger Analytics</button>
+                <button class="nav-item" data-tab="routes"><i class="fas fa-route"></i> Route Analytics</button>
+                <button class="nav-item" data-tab="seasonality"><i class="fas fa-calendar-alt"></i> Seasonality Monitor</button>
+                <button class="nav-item" data-tab="financial"><i class="fas fa-wallet"></i> Financial Analytics</button>
+                <button class="nav-item" data-tab="marketing"><i class="fas fa-bullhorn"></i> Marketing Analytics</button>
+                <button class="nav-item" data-tab="reports"><i class="fas fa-file-pdf"></i> Monthly Reports</button>
+                <button class="nav-item" data-tab="settings"><i class="fas fa-gear"></i> Settings</button>
+                <div class="nav-divider"></div>
+                <button class="nav-item nav-logout" id="logoutNavBtn"><i class="fas fa-right-from-bracket"></i> Logout</button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div>Database: Google Sheets</div>
+                <div id="sidebarSyncTime">Belum disinkronkan</div>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA (~80%) -->
+        <div class="admin-main">
+            <header class="admin-header">
+                <div class="header-left">
+                    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka menu navigasi">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="header-title-group">
+                        <h1 id="headerPageTitle">Overview Bisnis</h1>
+                        <span>Ringkasan performa operasional, penumpang, dan keuangan El-Roomey Travel</span>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <div class="sync-badge" id="lastSyncBadge">
+                        <i class="fas fa-circle-check"></i>
+                        <span>Sinkron: -</span>
+                    </div>
+                    <button type="button" class="btn-outline" id="refreshDataBtn">
+                        <i class="fas fa-rotate"></i> Refresh Data
+                    </button>
+                    <div class="admin-user-pill">
+                        <i class="fas fa-user-shield"></i>
+                        <span id="adminUsernameDisplay">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- GLOBAL DATE & STATUS FILTER -->
+            <section class="global-filter-bar" aria-label="Filter Periode & Data">
+                <div class="filter-item">
+                    <label for="filterPeriodPreset">Filter Periode</label>
+                    <select id="filterPeriodPreset">
+                        <option value="all">Semua Periode</option>
+                        <option value="today">Harian (Hari Ini)</option>
+                        <option value="this_week">Mingguan (Minggu Ini)</option>
+                        <option value="this_month">Bulanan (Bulan Ini)</option>
+                        <option value="prev_month">Bulanan (Bulan Sebelumnya)</option>
+                        <option value="this_year">Tahunan (Tahun Ini)</option>
+                        <option value="custom">Rentang Tanggal Khusus</option>
+                    </select>
+                </div>
+                <div class="filter-item" id="filterStartWrap" style="display: none;">
+                    <label for="filterStartDate">Dari Tanggal</label>
+                    <input type="date" id="filterStartDate">
+                </div>
+                <div class="filter-item" id="filterEndWrap" style="display: none;">
+                    <label for="filterEndDate">Sampai Tanggal</label>
+                    <input type="date" id="filterEndDate">
+                </div>
+                <div class="filter-item">
+                    <label for="filterRoute">Rute</label>
+                    <select id="filterRoute">
+                        <option value="all">Semua Rute</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="filterStatus">Status Booking</label>
+                    <select id="filterStatus">
+                        <option value="all">Semua Status</option>
+                        <option value="Baru">Baru</option>
+                        <option value="Dikonfirmasi">Dikonfirmasi</option>
+                        <option value="Selesai">Selesai</option>
+                        <option value="Dibatalkan">Dibatalkan</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="filterSource">Sumber Info</label>
+                    <select id="filterSource">
+                        <option value="all">Semua Sumber</option>
+                    </select>
+                </div>
+                <button type="button" class="btn-outline" id="resetFilterBtn">
+                    <i class="fas fa-filter-circle-xmark"></i> Reset
+                </button>
+            </section>
+
+            <div class="admin-content" style="padding-bottom: 0; display: none;" id="globalAlertWrap">
+                <div class="admin-alert is-error" id="globalAlert"></div>
+            </div>
+
+            <main class="admin-content">
+                <!-- 1. OVERVIEW -->
+                <section class="tab-panel active" id="tab-overview">
+                    <div class="kpi-grid-4">
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Total Booking</span>
+                                <span class="kpi-icon"><i class="fas fa-clipboard-check"></i></span>
+                            </div>
+                            <div class="kpi-value" id="kpiTotalBooking">0</div>
+                            <div class="kpi-sub" id="kpiBookingBreakdown">0 baru, 0 dikonfirmasi, 0 batal</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Total Penumpang</span>
+                                <span class="kpi-icon"><i class="fas fa-users"></i></span>
+                            </div>
+                            <div class="kpi-value" id="kpiTotalPenumpang">0</div>
+                            <div class="kpi-sub" id="kpiPenumpangSub">Dari semua booking pada periode</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Perjalanan Selesai</span>
+                                <span class="kpi-icon"><i class="fas fa-flag-checkered"></i></span>
+                            </div>
+                            <div class="kpi-value" id="kpiPerjalananSelesai">0</div>
+                            <div class="kpi-sub">Dasar perhitungan omzet &amp; margin aktual</div>
+                        </div>
+                        <div class="kpi-card is-navy">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Total Omzet (Selesai)</span>
+                                <span class="kpi-icon"><i class="fas fa-coins"></i></span>
+                            </div>
+                            <div class="kpi-value" id="kpiTotalOmzet">Rp 0</div>
+                            <div class="kpi-sub" id="kpiPotensiNote">Potensi berjalan: Rp 0</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Total Biaya Vendor</span>
+                                <span class="kpi-icon"><i class="fas fa-receipt"></i></span>
+                            </div>
+                            <div class="kpi-value" id="kpiTotalBiayaVendor">Rp 0</div>
+                            <div class="kpi-sub">Biaya vendor perjalanan selesai</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Total Biaya Operasional</span>
+                                <span class="kpi-icon"><i class="fas fa-gas-pump"></i></span>
+                            </div>
+                            <div class="kpi-value" id="kpiTotalBiayaOperasional">Rp 0</div>
+                            <div class="kpi-sub">Biaya operasional perjalanan selesai</div>
+                        </div>
+                        <div class="kpi-card is-blue">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Total Margin</span>
+                                <span class="kpi-icon"><i class="fas fa-chart-line"></i></span>
+                            </div>
+                            <div class="kpi-value" id="kpiTotalMargin" style="color: var(--blue-600);">Rp 0</div>
+                            <div class="kpi-sub" id="kpiMarginPctSub">Margin bersih aktual</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Rata-rata Harga Jual</span>
+                                <span class="kpi-icon"><i class="fas fa-tag"></i></span>
+                            </div>
+                            <div class="kpi-value" id="kpiAvgHargaJual">Rp 0</div>
+                            <div class="kpi-sub">Per perjalanan selesai</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Rata-rata Margin / Booking</span>
+                                <span class="kpi-icon"><i class="fas fa-percent"></i></span>
+                            </div>
+                            <div class="kpi-value" id="kpiAvgMargin">Rp 0</div>
+                            <div class="kpi-sub">Per perjalanan selesai</div>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Status & Potensi Permintaan -->
+                    <div class="status-strip">
+                        <div class="status-mini-card">
+                            <div>
+                                <div class="label">Status: Baru</div>
+                                <div class="val" id="ovStatusBaru">0</div>
+                            </div>
+                            <span class="status-badge status-baru">Potensi</span>
+                        </div>
+                        <div class="status-mini-card">
+                            <div>
+                                <div class="label">Status: Dikonfirmasi</div>
+                                <div class="val" id="ovStatusDikonfirmasi">0</div>
+                            </div>
+                            <span class="status-badge status-dikonfirmasi">Potensi</span>
+                        </div>
+                        <div class="status-mini-card">
+                            <div>
+                                <div class="label">Status: Selesai</div>
+                                <div class="val" id="ovStatusSelesai">0</div>
+                            </div>
+                            <span class="status-badge status-selesai">Aktual</span>
+                        </div>
+                        <div class="status-mini-card">
+                            <div>
+                                <div class="label">Status: Dibatalkan</div>
+                                <div class="val" id="ovStatusDibatalkan">0</div>
+                            </div>
+                            <span class="status-badge status-dibatalkan">Non-Pendapatan</span>
+                        </div>
+                    </div>
+
+                    <div class="panel-grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Tren Omzet, Biaya Vendor &amp; Margin</h3>
+                                    <span>Dihitung khusus dari booking berstatus Selesai</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartOverviewFinance"></canvas>
+                                <div class="empty-chart-note" id="emptyOverviewFinance" style="display:none;">Belum ada data perjalanan selesai pada periode ini.</div>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Tren Booking Berdasarkan Status</h3>
+                                    <span>Seluruh booking masuk per bulan keberangkatan</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartOverviewBookings"></canvas>
+                                <div class="empty-chart-note" id="emptyOverviewBookings" style="display:none;">Belum ada data booking pada periode ini.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. DATA BOOKING -->
+                <section class="tab-panel" id="tab-bookings">
+                    <div class="panel-card">
+                        <div class="table-toolbar">
+                            <div>
+                                <h3>Data Booking Pelanggan</h3>
+                                <span class="panel-subtitle" id="bookingCountLabel">0 data ditampilkan • Data pelanggan di DATA ORDER ELROOMEY tidak pernah diubah saat input keuangan</span>
+                            </div>
+                            <div class="toolbar-controls">
+                                <select id="bookingFinanceFilter" class="toolbar-select">
+                                    <option value="all">Semua Input Keuangan</option>
+                                    <option value="unfilled">Belum Diinput Harga/Vendor</option>
+                                    <option value="filled">Sudah Diinput Harga</option>
+                                </select>
+                                <div class="search-box">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" id="bookingSearchInput" placeholder="Cari Booking ID, nama, WA, rute...">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-scroll">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Booking ID</th>
+                                        <th>Keberangkatan</th>
+                                        <th>Pelanggan &amp; WA</th>
+                                        <th>Rute Perjalanan</th>
+                                        <th>Pax</th>
+                                        <th>Paket</th>
+                                        <th>Status Keuangan</th>
+                                        <th>Harga Jual</th>
+                                        <th>Biaya Vendor</th>
+                                        <th>Biaya Operasional</th>
+                                        <th>Margin</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bookingRecordsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. PASSENGER ANALYTICS -->
+                <section class="tab-panel" id="tab-passengers">
+                    <div class="kpi-grid-4">
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span class="kpi-label">Total Penumpang</span><span class="kpi-icon"><i class="fas fa-users"></i></span></div>
+                            <div class="kpi-value" id="paxTotal">0</div>
+                            <div class="kpi-sub">Akumulasi pada periode terpilih</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span class="kpi-label">Rata-rata / Booking</span><span class="kpi-icon"><i class="fas fa-user-group"></i></span></div>
+                            <div class="kpi-value" id="paxAvg">0</div>
+                            <div class="kpi-sub">Penumpang per pemesanan</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span class="kpi-label">Hari Terpadat</span><span class="kpi-icon"><i class="fas fa-calendar-day"></i></span></div>
+                            <div class="kpi-value" id="paxBusiestDay" style="font-size:1.15rem;">-</div>
+                            <div class="kpi-sub" id="paxBusiestDaySub">Berdasarkan tanggal keberangkatan</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span class="kpi-label">Paket Paling Diminati</span><span class="kpi-icon"><i class="fas fa-suitcase-rolling"></i></span></div>
+                            <div class="kpi-value" id="paxTopPaket" style="font-size:1.15rem;">-</div>
+                            <div class="kpi-sub" id="paxTopPaketSub">0 booking</div>
+                        </div>
+                    </div>
+
+                    <div class="panel-grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Jumlah Penumpang per Bulan</h3>
+                                    <span>Berdasarkan tanggal keberangkatan</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartPaxMonthly"></canvas>
+                                <div class="empty-chart-note" id="emptyPaxMonthly" style="display:none;">Belum ada data penumpang bulanan.</div>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Jumlah Booking per Bulan</h3>
+                                    <span>Volume pemesanan masuk setiap bulan</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartBookingsMonthly"></canvas>
+                                <div class="empty-chart-note" id="emptyBookingsMonthly" style="display:none;">Belum ada data booking bulanan.</div>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Jumlah Penumpang per Minggu</h3>
+                                    <span>Agregasi mingguan berdasarkan tanggal keberangkatan</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartPaxWeekly"></canvas>
+                                <div class="empty-chart-note" id="emptyPaxWeekly" style="display:none;">Belum ada data penumpang mingguan.</div>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Hari Keberangkatan Terpadat</h3>
+                                    <span>Distribusi penumpang Senin – Minggu</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartPaxWeekday"></canvas>
+                                <div class="empty-chart-note" id="emptyPaxWeekday" style="display:none;">Belum ada data hari keberangkatan.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div>
+                                <h3>Paket Travel &amp; Perjalanan Paling Diminati</h3>
+                                <span>Perbandingan permintaan berdasarkan Paket Travel dan Paket Perjalanan</span>
+                            </div>
+                        </div>
+                        <div class="table-scroll">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Paket Travel</th>
+                                        <th>Paket Perjalanan</th>
+                                        <th>Total Booking</th>
+                                        <th>Total Penumpang</th>
+                                        <th>Perjalanan Selesai</th>
+                                        <th>Omzet Aktual</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="paketPopularityBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. ROUTE ANALYTICS -->
+                <section class="tab-panel" id="tab-routes">
+                    <div class="panel-grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Rute Paling Populer</h3>
+                                    <span>Peringkat rute berdasarkan jumlah booking</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartRoutePopularity"></canvas>
+                                <div class="empty-chart-note" id="emptyRoutePopularity" style="display:none;">Belum ada data rute.</div>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Rute dengan Penumpang Tertinggi</h3>
+                                    <span>Total akumulasi penumpang per rute</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartRoutePassengers"></canvas>
+                                <div class="empty-chart-note" id="emptyRoutePassengers" style="display:none;">Belum ada data penumpang rute.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div>
+                                <h3>Perbandingan Performa Rute</h3>
+                                <span>Omzet, biaya vendor, dan margin dihitung dari perjalanan Selesai</span>
+                            </div>
+                        </div>
+                        <div class="table-scroll">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rute Perjalanan</th>
+                                        <th>Total Booking</th>
+                                        <th>Selesai</th>
+                                        <th>Dibatalkan</th>
+                                        <th>Total Penumpang</th>
+                                        <th>Omzet Aktual</th>
+                                        <th>Biaya Vendor</th>
+                                        <th>Margin Aktual</th>
+                                        <th>Paket Favorit</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="routePerformanceBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. SEASONALITY MONITOR -->
+                <section class="tab-panel" id="tab-seasonality">
+                    <div class="method-box" id="seasonMethodInfo">
+                        <strong>Metode Klasifikasi Historis El-Roomey:</strong> Menggunakan <strong>Tanggal Keberangkatan</strong> sebagai dasar utama. Bulan diklasifikasikan berdasarkan rasio jumlah penumpang terhadap rata-rata historis El-Roomey sendiri.
+                    </div>
+
+                    <div class="kpi-grid-3">
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span class="kpi-label">Perbandingan Bulan Berjalan vs Sebelumnya</span><span class="kpi-icon"><i class="fas fa-arrow-right-arrow-left"></i></span></div>
+                            <div class="kpi-value" id="seasonMomValue">-</div>
+                            <div class="kpi-sub" id="seasonMomSub">Belum cukup data bulanan</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span class="kpi-label">Perbandingan Tahun Sebelumnya (YoY)</span><span class="kpi-icon"><i class="fas fa-clock-rotate-left"></i></span></div>
+                            <div class="kpi-value" id="seasonYoyValue">-</div>
+                            <div class="kpi-sub" id="seasonYoySub">Menunggu data periode tahun lalu</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span class="kpi-label">Rata-rata Historis Penumpang / Bulan</span><span class="kpi-icon"><i class="fas fa-chart-area"></i></span></div>
+                            <div class="kpi-value" id="seasonHistAvg">0</div>
+                            <div class="kpi-sub" id="seasonHistCount">0 bulan historis tersedia</div>
+                        </div>
+                    </div>
+
+                    <div class="panel-grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Tren Penumpang &amp; Klasifikasi Musim</h3>
+                                    <span>Berdasarkan Tanggal Keberangkatan aktual</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartSeasonalityTrend"></canvas>
+                                <div class="empty-chart-note" id="emptySeasonalityTrend" style="display:none;">Belum ada data keberangkatan untuk analisis musim.</div>
+                            </div>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Kalender Kepadatan Perjalanan</h3>
+                                    <span id="calendarMonthLabel">Pilih bulan untuk melihat kepadatan harian</span>
+                                </div>
+                                <div class="calendar-header-controls">
+                                    <select id="seasonCalendarMonthSelect" class="toolbar-select"></select>
+                                </div>
+                            </div>
+                            <div class="calendar-grid" id="seasonCalendarGrid"></div>
+                        </div>
+                    </div>
+
+                    <div class="panel-grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Klasifikasi Peak, Normal &amp; Low Season per Bulan</h3>
+                                    <span>Dihitung murni dari data historis El-Roomey</span>
+                                </div>
+                            </div>
+                            <div class="table-scroll">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Bulan Keberangkatan</th>
+                                            <th>Booking</th>
+                                            <th>Penumpang</th>
+                                            <th>Rasio vs Rata-rata</th>
+                                            <th>Klasifikasi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="seasonMonthlyBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Tanggal &amp; Hari Permintaan Tinggi vs Rendah</h3>
+                                    <span>Berdasarkan Tanggal Keberangkatan aktual</span>
+                                </div>
+                            </div>
+                            <div id="seasonHighLowSummary"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. FINANCIAL ANALYTICS -->
+                <section class="tab-panel" id="tab-financial">
+                    <div class="kpi-grid-4">
+                        <div class="kpi-card is-navy">
+                            <div class="kpi-top"><span class="kpi-label">Total Harga Jual (Selesai)</span><span class="kpi-icon"><i class="fas fa-money-bill-trend-up"></i></span></div>
+                            <div class="kpi-value" id="finTotalSell">Rp 0</div>
+                            <div class="kpi-sub" id="finCompletedCount">0 perjalanan selesai</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span class="kpi-label">Total Biaya Vendor (Selesai)</span><span class="kpi-icon"><i class="fas fa-truck"></i></span></div>
+                            <div class="kpi-value" id="finTotalCost">Rp 0</div>
+                            <div class="kpi-sub">Biaya vendor aktual</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span class="kpi-label">Total Biaya Operasional</span><span class="kpi-icon"><i class="fas fa-gas-pump"></i></span></div>
+                            <div class="kpi-value" id="finTotalOpsCost">Rp 0</div>
+                            <div class="kpi-sub">Biaya operasional aktual</div>
+                        </div>
+                        <div class="kpi-card is-blue">
+                            <div class="kpi-top"><span class="kpi-label">Total Margin Bersih</span><span class="kpi-icon"><i class="fas fa-sack-dollar"></i></span></div>
+                            <div class="kpi-value" id="finTotalMargin" style="color: var(--blue-600);">Rp 0</div>
+                            <div class="kpi-sub" id="finMarginRate">Margin rate: 0%</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span class="kpi-label">Rata-rata Margin / Booking</span><span class="kpi-icon"><i class="fas fa-calculator"></i></span></div>
+                            <div class="kpi-value" id="finAvgMargin">Rp 0</div>
+                            <div class="kpi-sub" id="finPendingSummary">Potensi belum selesai: Rp 0</div>
+                        </div>
+                    </div>
+
+                    <div class="panel-grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Perbandingan Omzet &amp; Margin Bulanan</h3>
+                                    <span>Khusus perjalanan berstatus Selesai</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartFinancialMonthly"></canvas>
+                                <div class="empty-chart-note" id="emptyFinancialMonthly" style="display:none;">Belum ada data keuangan perjalanan selesai.</div>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Margin Berdasarkan Paket Travel</h3>
+                                    <span>Kontribusi profitabilitas per jenis layanan</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartFinancialPaket"></canvas>
+                                <div class="empty-chart-note" id="emptyFinancialPaket" style="display:none;">Belum ada data margin per paket.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Margin Berdasarkan Rute (Selesai)</h3>
+                                    <span>Rincian harga jual, biaya vendor, dan margin bersih</span>
+                                </div>
+                            </div>
+                            <div class="table-scroll">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Rute</th>
+                                            <th>Selesai</th>
+                                            <th>Harga Jual</th>
+                                            <th>Biaya Vendor</th>
+                                            <th>Biaya Operasional</th>
+                                            <th>Margin</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="finRouteBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Pemisahan Status Keuangan Booking</h3>
+                                    <span>Selesai (Aktual) vs Belum Selesai (Potensi) vs Dibatalkan</span>
+                                </div>
+                            </div>
+                            <div class="table-scroll">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Kategori Status</th>
+                                            <th>Jumlah Booking</th>
+                                            <th>Penumpang</th>
+                                            <th>Nilai Harga Jual</th>
+                                            <th>Biaya Vendor</th>
+                                            <th>Biaya Operasional</th>
+                                            <th>Margin</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="finStatusSplitBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. MARKETING ANALYTICS -->
+                <section class="tab-panel" id="tab-marketing">
+                    <div class="panel-grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Jumlah Booking &amp; Penumpang per Sumber</h3>
+                                    <span>Berdasarkan kolom INFO TRAVEL (kosong = Tidak Diketahui)</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartMarketingVolume"></canvas>
+                                <div class="empty-chart-note" id="emptyMarketingVolume" style="display:none;">Belum ada data sumber pelanggan.</div>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Efektivitas Sumber: Omzet &amp; Margin Aktual</h3>
+                                    <span>Dari perjalanan berstatus Selesai per kanal</span>
+                                </div>
+                            </div>
+                            <div class="chart-box">
+                                <canvas id="chartMarketingRevenue"></canvas>
+                                <div class="empty-chart-note" id="emptyMarketingRevenue" style="display:none;">Belum ada transaksi selesai per sumber.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div>
+                                <h3>Perbandingan Efektivitas Sumber Pelanggan (INFO TRAVEL)</h3>
+                                <span>Mengukur volume booking, jumlah penumpang, rasio selesai, omzet, dan margin</span>
+                            </div>
+                        </div>
+                        <div class="table-scroll">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sumber Pelanggan</th>
+                                        <th>Total Booking</th>
+                                        <th>Porsi</th>
+                                        <th>Total Penumpang</th>
+                                        <th>Selesai</th>
+                                        <th>Rasio Selesai</th>
+                                        <th>Omzet Aktual</th>
+                                        <th>Margin Aktual</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="marketingTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. MONTHLY REPORTS -->
+                <section class="tab-panel" id="tab-reports">
+                    <div class="panel-card">
+                        <div class="table-toolbar" style="margin-bottom: 12px;">
+                            <div>
+                                <h3>Laporan Bulanan &amp; Arsip</h3>
+                                <span class="panel-subtitle">Laporan dibuat manual oleh admin melalui tombol Generate Report, disimpan per periode YYYY-MM tanpa duplikat, dan dapat diekspor ke PDF.</span>
+                            </div>
+                            <div class="toolbar-controls">
+                                <select id="reportMonthSelect" class="toolbar-select" aria-label="Bulan Laporan">
+                                    <option value="01">Januari</option>
+                                    <option value="02">Februari</option>
+                                    <option value="03">Maret</option>
+                                    <option value="04">April</option>
+                                    <option value="05">Mei</option>
+                                    <option value="06">Juni</option>
+                                    <option value="07">Juli</option>
+                                    <option value="08">Agustus</option>
+                                    <option value="09">September</option>
+                                    <option value="10">Oktober</option>
+                                    <option value="11">November</option>
+                                    <option value="12">Desember</option>
+                                </select>
+                                <select id="reportYearSelect" class="toolbar-select" aria-label="Tahun Laporan"></select>
+                                <button type="button" class="btn-primary" id="generateReportBtn">
+                                    <i class="fas fa-file-circle-plus"></i> Generate Report
+                                </button>
+                                <button type="button" class="btn-outline" id="downloadReportPdfBtn" disabled>
+                                    <i class="fas fa-file-pdf"></i> Export PDF
+                                </button>
+                            </div>
+                        </div>
+                        <div id="reportValidationBanner" class="admin-alert is-info" style="margin-bottom: 0;"></div>
+                    </div>
+
+                    <div id="reportActionFeedback" class="admin-alert" style="display: none; margin-bottom: 0;"></div>
+
+                    <div class="reports-layout">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Arsip Laporan Bulanan</h3>
+                                    <span>Klik periode untuk membuka ulang</span>
+                                </div>
+                            </div>
+                            <div class="archive-list" id="reportsArchiveList">
+                                <div class="empty-state">Memuat arsip laporan...</div>
+                            </div>
+                        </div>
+
+                        <div class="report-sheet" id="reportDetailView">
+                            <div class="empty-state">Pilih arsip laporan di sebelah kiri atau pilih bulan &amp; tahun lalu tekan <strong>Generate Report</strong>.</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. SETTINGS -->
+                <section class="tab-panel" id="tab-settings">
+                    <div class="panel-grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Klasifikasi Seasonality &amp; Identitas Bisnis</h3>
+                                    <span>Disimpan pada tab SETTINGS di Google Sheets</span>
+                                </div>
+                            </div>
+                            <form id="seasonSettingsForm">
+                                <div class="admin-field">
+                                    <label for="cfgBusinessName">Nama Bisnis di Laporan PDF</label>
+                                    <input type="text" id="cfgBusinessName" required>
+                                </div>
+                                <div class="panel-grid-2">
+                                    <div class="admin-field">
+                                        <label for="cfgPeakRatio">Ambang Peak Season (% dari Rata-rata Historis)</label>
+                                        <input type="number" id="cfgPeakRatio" min="105" max="300" required>
+                                    </div>
+                                    <div class="admin-field">
+                                        <label for="cfgLowRatio">Ambang Low Season (% dari Rata-rata Historis)</label>
+                                        <input type="number" id="cfgLowRatio" min="10" max="95" required>
+                                    </div>
+                                </div>
+                                <div class="admin-field">
+                                    <label for="cfgMinHistoryMonths">Minimal Bulan Historis untuk Klasifikasi Penuh</label>
+                                    <input type="number" id="cfgMinHistoryMonths" min="2" max="12" required>
+                                </div>
+                                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                    <button type="submit" class="btn-primary">Simpan Pengaturan</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div>
+                                    <h3>Endpoint Backend &amp; Keamanan Akun</h3>
+                                    <span>Pengaturan koneksi Google Apps Script &amp; ganti password</span>
+                                </div>
+                            </div>
+                            <form id="backendSettingsForm" style="margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border-color);">
+                                <div class="admin-field">
+                                    <label for="settingsBackendUrl">URL Web App Google Apps Script</label>
+                                    <input type="url" id="settingsBackendUrl" required>
+                                </div>
+                                <button type="submit" class="btn-outline">Simpan URL &amp; Muat Ulang</button>
+                            </form>
+
+                            <form id="changePasswordForm">
+                                <div class="admin-field">
+                                    <label for="currentPasswordInput">Password Saat Ini</label>
+                                    <input type="password" id="currentPasswordInput" required autocomplete="current-password">
+                                </div>
+                                <div class="admin-field">
+                                    <label for="newPasswordInput">Password Baru (min. 8 karakter)</label>
+                                    <input type="password" id="newPasswordInput" minlength="8" required autocomplete="new-password">
+                                </div>
+                                <button type="submit" class="btn-primary">Perbarui Password Admin</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: DETAIL BOOKING -->
+    <div class="admin-modal-backdrop" id="detailModal">
+        <div class="admin-modal">
+            <div class="modal-header">
+                <h3>Detail Booking Pelanggan</h3>
+                <button type="button" class="modal-close-btn" data-close-modal="detailModal">&times;</button>
+            </div>
+            <div class="detail-list" id="detailModalBody"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: INPUT / EDIT KEUANGAN & STATUS (ADMIN FINANCE) -->
+    <div class="admin-modal-backdrop" id="financeModal">
+        <div class="admin-modal">
+            <div class="modal-header">
+                <h3>Kelola Keuangan &amp; Status Booking</h3>
+                <button type="button" class="modal-close-btn" data-close-modal="financeModal">&times;</button>
+            </div>
+            <form id="financeEditForm">
+                <input type="hidden" id="finBookingId">
+                <div class="admin-field">
+                    <label>Ringkasan Booking</label>
+                    <input type="text" id="finBookingSummary" readonly>
+                </div>
+                <div class="panel-grid-2">
+                    <div class="admin-field">
+                        <label for="finSellInput">Harga Jual Pelanggan (Rp)</label>
+                        <input type="number" id="finSellInput" min="0" step="1000" required placeholder="Contoh: 350000">
+                    </div>
+                    <div class="admin-field">
+                        <label for="finVendorNameInput">Nama Vendor (Opsional)</label>
+                        <input type="text" id="finVendorNameInput" placeholder="Contoh: PO Mitra Jaya / Driver Budi">
+                    </div>
+                </div>
+                <div class="panel-grid-2">
+                    <div class="admin-field">
+                        <label for="finCostInput">Biaya Vendor (Rp)</label>
+                        <input type="number" id="finCostInput" min="0" step="1000" required placeholder="Contoh: 250000">
+                    </div>
+                    <div class="admin-field">
+                        <label for="finOpsCostInput">Biaya Operasional (Rp) (Opsional)</label>
+                        <input type="number" id="finOpsCostInput" min="0" step="1000" placeholder="Contoh: 50000">
+                    </div>
+                </div>
+
+                <div class="margin-preview-box">
+                    <span>Margin Otomatis (Harga Jual - Biaya Vendor)</span>
+                    <strong id="finMarginPreview">Rp 0</strong>
+                </div>
+
+                <div class="panel-grid-2">
+                    <div class="admin-field">
+                        <label for="finStatusSelect">Status Booking</label>
+                        <select id="finStatusSelect" required>
+                            <option value="Baru">Baru</option>
+                            <option value="Dikonfirmasi">Dikonfirmasi</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Dibatalkan">Dibatalkan</option>
+                        </select>
+                    </div>
+                    <div class="admin-field">
+                        <label for="finVehicleInput">Armada / Kendaraan (Opsional)</label>
+                        <input type="text" id="finVehicleInput" placeholder="Contoh: Innova Reborn">
+                    </div>
+                </div>
+
+                <div class="admin-field">
+                    <label for="finNoteInput">Catatan Admin (Opsional)</label>
+                    <input type="text" id="finNoteInput" placeholder="Contoh: Driver Pak Budi, sudah termasuk toll">
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px;">
+                    <button type="button" class="btn-outline" data-close-modal="financeModal">Batal</button>
+                    <button type="submit" class="btn-primary" id="saveFinanceBtn">Simpan ke ADMIN FINANCE</button>
+                </div>
+            </form>
+
+            <div style="margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                <h4 style="font-size: 0.85rem; color: var(--navy-900); margin-bottom: 8px;">Riwayat Perubahan Keuangan &amp; Status</h4>
+                <div id="finHistoryList" style="font-size: 0.8rem; color: var(--text-muted);">Belum ada riwayat.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: VALIDASI & KONFIRMASI GENERATE MONTHLY REPORT -->
+    <div class="admin-modal-backdrop" id="reportConfirmModal">
+        <div class="admin-modal">
+            <div class="modal-header">
+                <h3>Validasi &amp; Konfirmasi Laporan Bulanan</h3>
+                <button type="button" class="modal-close-btn" data-close-modal="reportConfirmModal">&times;</button>
+            </div>
+            <div id="reportConfirmBody"></div>
+            <div id="reportConfirmActions" style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 18px;"></div>
+        </div>
+    </div>
+
+    <script src="admin.js?v=20261204"></script>
+</body>
+</html>
