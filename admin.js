@@ -75,16 +75,30 @@
        1. INITIALIZATION & SERVER-VERIFIED AUTHENTICATION
        ====================================================================== */
     document.addEventListener("DOMContentLoaded", async () => {
-        initLoginGate();
+        const hasDashboard = Boolean(document.getElementById("dashboardShell"));
+        const hasLoginGate = Boolean(document.getElementById("loginGate"));
+
+        if (hasLoginGate) {
+            initLoginGate();
+        }
 
         const session = readSession();
         if (session) {
             const verified = await verifyBackendSession(session.token);
             if (verified) {
+                if (!hasDashboard) {
+                    window.location.replace("admin.html");
+                    return;
+                }
                 enterDashboard(session);
                 return;
             }
             sessionStorage.removeItem(SESSION_KEY);
+        }
+
+        if (hasDashboard) {
+            window.location.replace("admin-login.html");
+            return;
         }
         showLoginGate();
     });
@@ -141,6 +155,10 @@
                 };
                 sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
                 passwordInput.value = "";
+                if (!document.getElementById("dashboardShell")) {
+                    window.location.replace("admin.html");
+                    return;
+                }
                 enterDashboard(sessionObj);
             } catch (err) {
                 showLoginAlert(err.message || "Gagal terhubung ke server Apps Script.", "error");
@@ -152,14 +170,18 @@
     }
 
     function showLoginGate() {
-        document.getElementById("loginGate").style.display = "flex";
-        document.getElementById("dashboardShell").style.display = "none";
+        const loginGate = document.getElementById("loginGate");
+        const dashboardShell = document.getElementById("dashboardShell");
+        if (loginGate) loginGate.style.display = "flex";
+        if (dashboardShell) dashboardShell.style.display = "none";
     }
 
     async function enterDashboard(session) {
         state.session = session;
-        document.getElementById("loginGate").style.display = "none";
-        document.getElementById("dashboardShell").style.display = "flex";
+        const loginGate = document.getElementById("loginGate");
+        const dashboardShell = document.getElementById("dashboardShell");
+        if (loginGate) loginGate.style.display = "none";
+        if (dashboardShell) dashboardShell.style.display = "flex";
         document.getElementById("adminUsernameDisplay").textContent = session.username || "Admin";
         document.getElementById("settingsBackendUrl").value = state.backendUrl;
 
@@ -196,6 +218,10 @@
     function clearSessionToLogin(message) {
         sessionStorage.removeItem(SESSION_KEY);
         state.session = null;
+        if (document.getElementById("dashboardShell")) {
+            window.location.replace("admin-login.html");
+            return;
+        }
         showLoginGate();
         if (message) showLoginAlert(message, "error");
     }
