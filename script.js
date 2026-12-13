@@ -340,7 +340,7 @@ function applyBookingPrefill() {
         const jkSelect = document.getElementById("jenisKendaraan");
         if (jkSelect) {
             const mapped = mapArmadaKey(data.armada);
-            jkSelect.value = ["Avanza", "Innova Reborn", "Hiace"].includes(mapped) ? mapped : "";
+            jkSelect.value = ["Avanza", "Innova Reborn", "Hiace", "Elef", "Bus Kecil", "Bus Besar"].includes(mapped) ? mapped : "";
         }
     }
 
@@ -391,7 +391,7 @@ window.selectCar = function(carName) {
     const jkSelect = document.getElementById("jenisKendaraan");
     if (jkSelect) {
         const mapped = mapArmadaKey(carName);
-        jkSelect.value = ["Avanza", "Innova Reborn", "Hiace"].includes(mapped) ? mapped : "";
+        jkSelect.value = ["Avanza", "Innova Reborn", "Hiace", "Elef", "Bus Kecil", "Bus Besar"].includes(mapped) ? mapped : "";
     }
     if (typeof window.updateLiveInvoice === "function") {
         window.updateLiveInvoice();
@@ -611,7 +611,7 @@ function renderInvoice(container, data) {
     const jkSelect = document.getElementById("jenisKendaraan");
     if (jkSelect) {
         const mapped = mapArmadaKey(data.armada);
-        jkSelect.value = ["Avanza", "Innova Reborn", "Hiace"].includes(mapped) ? mapped : "";
+        jkSelect.value = ["Avanza", "Innova Reborn", "Hiace", "Elef", "Bus Kecil", "Bus Besar"].includes(mapped) ? mapped : "";
     }
     updateKediriPickupLimit();
     if (typeof window.updateLiveInvoice === "function") {
@@ -1051,6 +1051,9 @@ function mapArmadaKey(armadaName) {
     if (lower.includes("expander")) return "Expander";
     if (lower.includes("innova")) return "Innova Reborn";
     if (lower.includes("hiace")) return "Hiace";
+    if (lower.includes("elef")) return "Elef";
+    if (lower.includes("bus kecil")) return "Bus Kecil";
+    if (lower.includes("bus besar")) return "Bus Besar";
     if (lower.includes("elf")) return "Elf Giga";
     return "";
 }
@@ -1341,13 +1344,40 @@ function initLiveInvoice() {
 
     window.updateLiveInvoice = updateLiveInvoice;
 
+    const paketTravelSelect = document.getElementById("paketTravel");
     const jenisKendaraanSelect = document.getElementById("jenisKendaraan");
+
+    function syncCarterOnlyVehicleOptions() {
+        if (!jenisKendaraanSelect) return;
+        const paketVal = paketTravelSelect ? paketTravelSelect.value : "";
+        const isCarter = paketVal.toLowerCase().startsWith("carter");
+        const carterOpts = jenisKendaraanSelect.querySelectorAll('option[data-carter-only="true"]');
+        carterOpts.forEach((opt) => {
+            opt.disabled = !isCarter;
+            opt.hidden = !isCarter;
+        });
+        const selectedOpt = jenisKendaraanSelect.options[jenisKendaraanSelect.selectedIndex];
+        if (!isCarter && selectedOpt && selectedOpt.getAttribute("data-carter-only") === "true") {
+            jenisKendaraanSelect.value = "";
+            selectedBookingArmada = "";
+        }
+    }
+
+    if (paketTravelSelect) {
+        paketTravelSelect.addEventListener("change", () => {
+            syncCarterOnlyVehicleOptions();
+            updateLiveInvoice();
+        });
+    }
+
     if (jenisKendaraanSelect) {
         jenisKendaraanSelect.addEventListener("change", () => {
             selectedBookingArmada = jenisKendaraanSelect.value || "";
             updateLiveInvoice();
         });
     }
+
+    syncCarterOnlyVehicleOptions();
 
     const hargaTravelInput = document.getElementById("hargaTravel");
     if (hargaTravelInput) {
