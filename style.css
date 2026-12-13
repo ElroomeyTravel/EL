@@ -1694,10 +1694,18 @@ section[id],
         padding: 28px 24px;
         gap: 24px;
     }
+    .booking-sidebar-panel {
+        display: contents;
+    }
+    .booking-guide-card {
+        order: 1;
+    }
     .booking-form-panel {
+        order: 2;
         padding: 0;
     }
     .live-invoice-card {
+        order: 3;
         position: static;
     }
 }
