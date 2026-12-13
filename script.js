@@ -692,6 +692,7 @@ let lastSentSheetsSignature = "";
 let lastSentSheetsTime = 0;
 
 function buildSheetsPayload(formData) {
+  const numericHarga = parseRupiahNumber(formData.hargaTravel);
   return {
     tanggalKeberangkatan: formData.tanggalKeberangkatan,
     jamPenjemputan: formData.jamPenjemputan,
@@ -706,7 +707,7 @@ function buildSheetsPayload(formData) {
     paketPerjalanan: formData.paketPerjalanan,
     infoTravel: formData.infoTravel,
     catatanTambahan: formData.catatanTambahan,
-    hargaTravel: formData.hargaTravel || ""
+    hargaTravel: numericHarga > 0 ? numericHarga : ""
   };
 }
 

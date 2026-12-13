@@ -4,7 +4,7 @@
  * ============================================================================
  * Spreadsheet ID : 1O9Eguym10JhbEELsW6zGins9OLzyp7rMg9zGWXMd7Ss
  * Nama Tab       : DATA ORDER ELROOMEY
- * Kolom A - O    :
+ * Kolom A - P    :
  *   A: Timestamp
  *   B: Tanggal Keberangkatan
  *   C: Jam Penjemputan
@@ -20,11 +20,13 @@
  *   M: Info Travel
  *   N: Catatan Tambahan
  *   O: Booking ID
+ *   P: Harga Perjalanan
  * ============================================================================
  */
 
 const SPREADSHEET_ID = "1O9Eguym10JhbEELsW6zGins9OLzyp7rMg9zGWXMd7Ss";
 const SHEET_NAME = "DATA ORDER ELROOMEY";
+const FINANCE_SHEET_NAME = "ADMIN FINANCE";
 
 const EXPECTED_HEADERS = [
   "Timestamp",
@@ -42,7 +44,7 @@ const EXPECTED_HEADERS = [
   "Info Travel",
   "Catatan Tambahan",
   "Booking ID",
-  "Harga Travel"
+  "Harga Perjalanan"
 ];
 
 /**
@@ -62,12 +64,17 @@ function testBookingInsert() {
     paketTravel: "Reguler",
     paketPerjalanan: "Sekali Jalan",
     infoTravel: "Website",
-    catatanTambahan: "Tes integrasi backend baru"
+    catatanTambahan: "Tes integrasi backend baru",
+    hargaTravel: 150000
   };
 
   try {
     const result = saveBookingRecord_(samplePayload);
-    Logger.log("BERHASIL menulis ke baris " + result.row + " tab '" + result.sheetName + "' | Booking ID: " + result.bookingId);
+    Logger.log(
+      "BERHASIL menulis ke baris " + result.row + " tab '" + result.sheetName +
+      "' & baris " + result.financeRow + " tab '" + result.financeSheetName +
+      "' | Booking ID: " + result.bookingId
+    );
     return result;
   } catch (err) {
     Logger.log("GAGAL testBookingInsert: " + (err && err.message ? err.message : err));
@@ -84,6 +91,7 @@ function doGet() {
     service: "Elroomey Travel Booking Backend",
     spreadsheetId: SPREADSHEET_ID,
     sheetName: SHEET_NAME,
+    financeSheetName: FINANCE_SHEET_NAME,
     timestamp: new Date().toISOString()
   });
 }
@@ -106,14 +114,17 @@ function doPost(e) {
 }
 
 /**
- * Menyimpan 1 data booking ke tab DATA ORDER ELROOMEY (kolom A sampai O).
+ * Menyimpan 1 data booking ke tab DATA ORDER ELROOMEY (kolom A sampai P),
+ * lalu otomatis membuat 1 baris baru di tab ADMIN FINANCE (kolom A-D & rumus I).
  */
 function saveBookingRecord_(data) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
 
   try {
-    const sheet = getTargetSheet_();
+    const ss = getSpreadsheet_();
+    const sheet = getSheetByName_(ss, SHEET_NAME);
+    const financeSheet = getSheetByName_(ss, FINANCE_SHEET_NAME);
     ensureHeaders_(sheet);
 
     const existingIds = collectExistingBookingIds_(sheet);
@@ -121,23 +132,29 @@ function saveBookingRecord_(data) {
     const bookingId = generateUniqueBookingId_(existingIds, now);
     const safeData = data && typeof data === "object" ? data : {};
 
+    const namaPemesan = cleanText_(safeData.namaPemesan, "");
+    const tanggalKeberangkatan = cleanText_(safeData.tanggalKeberangkatan, "");
+    const alamatJemput = cleanText_(safeData.alamatJemput, "");
+    const alamatTujuan = cleanText_(safeData.alamatTujuan, "");
+    const hargaPerjalanan = cleanPriceNumber_(safeData.hargaTravel);
+
     const row = [
       now,                                           // A: Timestamp
-      cleanText_(safeData.tanggalKeberangkatan, ""), // B: Tanggal Keberangkatan
+      tanggalKeberangkatan,                          // B: Tanggal Keberangkatan
       cleanText_(safeData.jamPenjemputan, ""),       // C: Jam Penjemputan
       cleanText_(safeData.kodePesawat, "-"),         // D: Kode Pesawat
-      cleanText_(safeData.namaPemesan, ""),          // E: Nama Pemesan
+      namaPemesan,                                   // E: Nama Pemesan
       cleanWhatsapp_(safeData.noWhatsapp),           // F: Nomor WhatsApp
       cleanText_(safeData.jumlahPenumpang, ""),      // G: Jumlah Penumpang
-      cleanText_(safeData.alamatJemput, ""),         // H: Alamat Jemput
-      cleanText_(safeData.alamatTujuan, ""),         // I: Alamat Tujuan
+      alamatJemput,                                  // H: Alamat Jemput
+      alamatTujuan,                                  // I: Alamat Tujuan
       cleanText_(safeData.barangBawaan, "-"),        // J: Barang Bawaan
       cleanText_(safeData.paketTravel, ""),          // K: Paket Travel
       cleanText_(safeData.paketPerjalanan, ""),      // L: Paket Perjalanan
       cleanText_(safeData.infoTravel, ""),           // M: Info Travel
       cleanText_(safeData.catatanTambahan, "-"),     // N: Catatan Tambahan
       bookingId,                                     // O: Booking ID
-      cleanText_(safeData.hargaTravel, "")           // P: Harga Travel (Opsional)
+      hargaPerjalanan                                // P: Harga Perjalanan
     ];
 
     const beforeLastRow = sheet.getLastRow();
@@ -149,28 +166,59 @@ function saveBookingRecord_(data) {
       throw new Error("Baris baru gagal ditambahkan ke spreadsheet.");
     }
 
+    let financeRow;
+    try {
+      financeRow = appendFinanceRecord_(financeSheet, {
+        bookingId: bookingId,
+        namaPemesan: namaPemesan,
+        tanggalKeberangkatan: tanggalKeberangkatan,
+        rute: formatRoute_(alamatJemput, alamatTujuan)
+      });
+      SpreadsheetApp.flush();
+    } catch (finErr) {
+      // Rollback baris di DATA ORDER ELROOMEY jika pencatatan ADMIN FINANCE gagal
+      try {
+        const insertedId = String(sheet.getRange(afterLastRow, 15).getValue() || "").trim();
+        if (insertedId === bookingId) {
+          sheet.deleteRow(afterLastRow);
+          SpreadsheetApp.flush();
+        }
+      } catch (rollbackErr) {
+        Logger.log("PERINGATAN rollback gagal untuk " + bookingId + ": " + rollbackErr);
+      }
+      throw new Error(
+        "Gagal mencatat ke tab '" + FINANCE_SHEET_NAME + "': " +
+        (finErr && finErr.message ? finErr.message : finErr)
+      );
+    }
+
     return {
       ok: true,
       bookingId: bookingId,
       row: afterLastRow,
-      sheetName: sheet.getName()
+      sheetName: sheet.getName(),
+      financeRow: financeRow,
+      financeSheetName: financeSheet.getName()
     };
   } finally {
     lock.releaseLock();
   }
 }
 
-function getTargetSheet_() {
+function getSpreadsheet_() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   if (!ss) {
     throw new Error("Spreadsheet ID " + SPREADSHEET_ID + " tidak dapat dibuka.");
   }
+  return ss;
+}
 
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (sheet) return sheet;
+function getSheetByName_(ss, sheetName) {
+  const direct = ss.getSheetByName(sheetName);
+  if (direct) return direct;
 
   // Toleransi spasi berlebih atau huruf besar/kecil pada nama tab
-  const targetNormalized = SHEET_NAME.trim().toUpperCase();
+  const targetNormalized = sheetName.trim().toUpperCase();
   const sheets = ss.getSheets();
   for (let i = 0; i < sheets.length; i++) {
     if (sheets[i].getName().trim().toUpperCase() === targetNormalized) {
@@ -179,7 +227,7 @@ function getTargetSheet_() {
   }
 
   const availableNames = sheets.map(function (s) { return s.getName(); }).join(", ");
-  throw new Error("Tab '" + SHEET_NAME + "' tidak ditemukan. Tab yang ada: " + availableNames);
+  throw new Error("Tab '" + sheetName + "' tidak ditemukan. Tab yang ada: " + availableNames);
 }
 
 function ensureHeaders_(sheet) {
@@ -188,10 +236,77 @@ function ensureHeaders_(sheet) {
     sheet.setFrozenRows(1);
     return;
   }
-  // Tambahkan header kolom P (Harga Travel) jika belum ada tanpa mengubah kolom A-O
-  if (sheet.getLastColumn() < 16) {
-    sheet.getRange(1, 16).setValue("Harga Travel");
+
+  const hargaHeaderCell = sheet.getRange(1, 16);
+  if (String(hargaHeaderCell.getValue() || "").trim() === "") {
+    hargaHeaderCell.setValue(EXPECTED_HEADERS[15]);
   }
+}
+
+function formatRoute_(alamatJemput, alamatTujuan) {
+  if (!alamatJemput && !alamatTujuan) return "";
+  return alamatJemput + " → " + alamatTujuan;
+}
+
+function appendFinanceRecord_(financeSheet, entry) {
+  const bookingId = String(entry.bookingId || "").trim();
+  if (!bookingId) {
+    throw new Error("Booking ID kosong saat mencatat ke ADMIN FINANCE.");
+  }
+
+  const existingRow = findFinanceRowByBookingId_(financeSheet, bookingId);
+  if (existingRow !== -1) {
+    return existingRow;
+  }
+
+  const targetRow = findNextFinanceRow_(financeSheet);
+  financeSheet.getRange(targetRow, 1, 1, 4).setValues([[
+    bookingId,
+    entry.namaPemesan,
+    entry.tanggalKeberangkatan,
+    entry.rute
+  ]]);
+
+  // Pertahankan rumus margin yang sudah ada (mis. I2:I100); isi otomatis jika belum ada (mis. >100)
+  const marginCell = financeSheet.getRange(targetRow, 9);
+  if (!String(marginCell.getFormula() || "").trim()) {
+    marginCell.setFormula("=E" + targetRow + "-G" + targetRow + "-H" + targetRow);
+  }
+
+  return targetRow;
+}
+
+function findFinanceRowByBookingId_(financeSheet, bookingId) {
+  const lastRow = financeSheet.getLastRow();
+  if (lastRow <= 1) return -1;
+
+  const normalizedTarget = bookingId.trim().toUpperCase();
+  const values = financeSheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (let i = 0; i < values.length; i++) {
+    const cellId = String(values[i][0] || "").trim().toUpperCase();
+    if (cellId === normalizedTarget) {
+      return i + 2;
+    }
+  }
+  return -1;
+}
+
+function findNextFinanceRow_(financeSheet) {
+  const lastRow = financeSheet.getLastRow();
+  if (lastRow <= 1) return 2;
+
+  // Cari baris terakhir yang terisi di kolom A-D agar rumus pre-filled di I2:I100
+  // tidak membuat baris baru melompat ke baris 101
+  const values = financeSheet.getRange(2, 1, lastRow - 1, 4).getValues();
+  for (let i = values.length - 1; i >= 0; i--) {
+    const hasData = values[i].some(function (cell) {
+      return String(cell === null || cell === undefined ? "" : cell).trim() !== "";
+    });
+    if (hasData) {
+      return i + 3;
+    }
+  }
+  return 2;
 }
 
 function parseRequestPayload_(e) {
@@ -232,6 +347,17 @@ function cleanWhatsapp_(val) {
     return "'" + str;
   }
   return str;
+}
+
+function cleanPriceNumber_(val) {
+  if (val === null || val === undefined || val === "") return "";
+  if (typeof val === "number") {
+    return isFinite(val) && val > 0 ? Math.round(val) : "";
+  }
+  const digits = String(val).replace(/\D/g, "");
+  if (!digits) return "";
+  const num = parseInt(digits, 10);
+  return !isNaN(num) && num > 0 ? num : "";
 }
 
 function collectExistingBookingIds_(sheet) {
