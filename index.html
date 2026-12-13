@@ -49,7 +49,7 @@
                     <li><a href="#testimoni" class="nav-link">Testimoni</a></li>
                     <li><a href="blog.html" class="nav-link">Blog</a></li>
                     <li><a href="admin-login.html" class="nav-link">Dashboard</a></li>
-                    <li><a href="#pesan" class="btn-booking-nav">Pesan Sekarang</a></li>
+                    <li><a href="booking.html" class="btn-booking-nav">Pesan Sekarang</a></li>
                 </ul>
             </nav>
 
@@ -73,7 +73,7 @@
                 <h1 class="hero-title reveal-item">EL-Roomey Travel</h1>
                 <p class="hero-subtitle reveal-item">Travel door to door terpercaya untuk antar kota dan Custom wisata dengan pelayanan yang aman, fleksibel dan tepat waktu</p>
                 <div class="hero-buttons reveal-item">
-                    <a href="#pesan" class="btn btn-gold btn-glow">Pesan Sekarang <i class="fas fa-calendar-alt"></i></a>
+                    <a href="booking.html" class="btn btn-gold btn-glow">Pesan Sekarang <i class="fas fa-calendar-alt"></i></a>
                     <a href="#armada" class="btn btn-outline">Lihat Armada <i class="fas fa-car"></i></a>
                     <a href="https://wa.me/6285800734579?text=Halo%20El-Roomey%20Travel,%20saya%20ingin%20konsultasi%20mengenai%20rencana%20perjalanan/wisata." target="_blank" class="btn btn-whatsapp-consult">Konsultasi Wisata <i class="fab fa-whatsapp"></i></a>
                 </div>
@@ -237,7 +237,7 @@
                                 <span class="price-label">Mulai Dari</span>
                                 <span class="fleet-price">Rp 120.000</span>
                             </div>
-                            <a href="#pesan" onclick="selectRoute('Malang', 'Tujuan')" class="btn btn-gold btn-glow">Pesan Sekarang</a>
+                            <a href="booking.html" onclick="selectRoute('Malang', 'Tujuan'); return false;" class="btn btn-gold btn-glow">Pesan Sekarang</a>
                         </div>
                     </div>
                 </div>
@@ -265,7 +265,7 @@
                                 <span class="price-label">Mulai Dari</span>
                                 <span class="fleet-price">Rp 150.000</span>
                             </div>
-                            <a href="#pesan" onclick="selectRoute('Surabaya', 'Tujuan')" class="btn btn-gold btn-glow">Pesan Sekarang</a>
+                            <a href="booking.html" onclick="selectRoute('Surabaya', 'Tujuan'); return false;" class="btn btn-gold btn-glow">Pesan Sekarang</a>
                         </div>
                     </div>
                 </div>
@@ -294,7 +294,7 @@
                                 <span class="price-label">Harga</span>
                                 <span class="fleet-price" style="font-size: 1rem;">Konsultasi</span>
                             </div>
-                            <a href="#pesan" class="btn btn-gold btn-glow">Konsultasi</a>
+                            <a href="booking.html" class="btn btn-gold btn-glow">Konsultasi</a>
                         </div>
                     </div>
                 </div>
@@ -510,264 +510,6 @@
             </div>
         </div>
     </div>
-
-    <!-- SECTION FORM PEMESANAN -->
-    <section class="booking-section section-padding" id="pesan">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Form Pemesanan</h2>
-                <div class="section-divider"></div>
-                <p class="section-subtitle">Lengkapi detail perjalanan Anda dan pantau estimasi biaya secara real-time di Live Invoice</p>
-            </div>
-            <div class="booking-wrapper reveal-item">
-                <!-- KOLOM KIRI (70%): FORM PENDAFTARAN -->
-                <div class="booking-form-panel">
-                    <form id="bookingForm" class="booking-form">
-                        <h3 class="form-title">Data yang Perlu Diisi</h3>
-                        
-                        <div class="form-group-row">
-                            <div class="form-group">
-                                <label for="tanggal"><i class="fas fa-calendar-day text-gold"></i> Tanggal Keberangkatan</label>
-                                <input type="date" id="tanggal" required class="form-input">
-                            </div>
-                            <div class="form-group">
-                                <label for="jam"><i class="fas fa-clock text-gold"></i> Jam Penjemputan</label>
-                                <input type="time" id="jam" required class="form-input">
-                            </div>
-                        </div>
-
-                        <div class="form-group-row">
-                            <div class="form-group">
-                                <label for="kodePesawat"><i class="fas fa-plane text-gold"></i> Kode Pesawat (Opsional)</label>
-                                <input type="text" id="kodePesawat" placeholder="Cth: JT-690" class="form-input">
-                            </div>
-                            <div class="form-group">
-                                <label for="nama"><i class="fas fa-user text-gold"></i> Nama Pemesan</label>
-                                <input type="text" id="nama" placeholder="Masukkan nama" required class="form-input">
-                            </div>
-                        </div>
-
-                        <div class="form-group-row">
-                            <div class="form-group">
-                                <label for="noWa"><i class="fab fa-whatsapp text-gold"></i> Nomor WhatsApp Aktif</label>
-                                <input type="tel" id="noWa" placeholder="Cth: 08123456789" required class="form-input">
-                            </div>
-                            <div class="form-group">
-                                <label for="jumlah"><i class="fas fa-users text-gold"></i> Jumlah Penumpang</label>
-                                <input type="number" id="jumlah" min="1" max="20" placeholder="Cth: 2" required class="form-input">
-                            </div>
-                        </div>
-
-                        <div class="form-group-row">
-                            <div class="form-group">
-                                <label for="jemput"><i class="fas fa-map-marker-alt text-gold"></i> Alamat Jemput</label>
-                                <input type="text" id="jemput" placeholder="Detail alamat jemput" required class="form-input">
-                            </div>
-                            <div class="form-group">
-                                <label for="tujuan"><i class="fas fa-map-pin text-gold"></i> Alamat Tujuan</label>
-                                <input type="text" id="tujuan" placeholder="Detail alamat tujuan" required class="form-input">
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="barang"><i class="fas fa-suitcase text-gold"></i> Barang Bawaan</label>
-                            <input type="text" id="barang" placeholder="Cth: 2 Koper besar, 1 Tas ransel" required class="form-input">
-                        </div>
-
-                        <div class="form-group-row">
-                            <div class="form-group">
-                                <label for="paketTravel"><i class="fas fa-route text-gold"></i> Paket Travel</label>
-                                <select id="paketTravel" class="form-input form-select" required>
-                                    <option value="" disabled selected>Pilih Paket</option>
-                                    <option value="Regular Gabung">Regular Gabung</option>
-                                    <option value="Carter Drop">Carter Drop</option>
-                                    <option value="Carter PP">Carter PP</option>
-                                    <option value="Carter Wisata">Carter Wisata</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="paketJalan"><i class="fas fa-road text-gold"></i> Paket Perjalanan</label>
-                                <select id="paketJalan" class="form-input form-select" required>
-                                    <option value="" disabled selected>Pilih Rute</option>
-                                    <option value="Via Toll">Via Toll</option>
-                                    <option value="Via Toll Patungan">Via Toll Patungan</option>
-                                    <option value="Nontoll">Nontoll</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group-row">
-                            <div class="form-group">
-                                <label for="jenisKendaraan"><i class="fas fa-car text-gold"></i> Jenis Kendaraan (Opsional)</label>
-                                <select id="jenisKendaraan" class="form-input form-select">
-                                    <option value="">Pilih Kendaraan (Khusus Carter)</option>
-                                    <option value="Avanza">Avanza</option>
-                                    <option value="Innova Reborn">Innova Reborn</option>
-                                    <option value="Hiace">Hiace</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="hargaTravel"><i class="fas fa-tag text-gold"></i> Harga Travel (Opsional)</label>
-                                <input type="text" id="hargaTravel" inputmode="numeric" placeholder="Cth: Rp 150.000 (khusus admin)" class="form-input">
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="infoTravel"><i class="fas fa-circle-info text-gold"></i> Info Travel</label>
-                            <select id="infoTravel" class="form-input form-select" required>
-                                <option value="" disabled selected>Pilih Sumber Info</option>
-                                <option value="TikTok">TikTok</option>
-                                <option value="IG">IG</option>
-                                <option value="FB">FB</option>
-                                <option value="Rekomendasi">Rekomendasi</option>
-                                <option value="Google Map">Google Map</option>
-                                <option value="Website">Website</option>
-                                <option value="Pelanggan Lama">Pelanggan Lama</option>
-                                <option value="Lainnya">Lainnya</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="catatan"><i class="fas fa-comment-alt text-gold"></i> Catatan Tambahan (Opsional)</label>
-                            <textarea id="catatan" rows="3" placeholder="Masukkan instruksi khusus..." class="form-input form-textarea"></textarea>
-                        </div>
-
-                        <button type="submit" id="waBookingBtn" class="btn btn-gold btn-block btn-large" style="text-align: center;">
-                            KIRIM WHATSAPP KE ADMIN <i class="fab fa-whatsapp" style="margin-left: 8px;"></i>
-                        </button>
-                        <div id="waFallbackBox" style="display: none; margin-top: 12px; padding: 12px; border-radius: 8px; background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.4); text-align: center;">
-                            <p style="margin: 0 0 8px; font-size: 0.9rem;">Data booking sudah tersimpan. Jika WhatsApp belum terbuka otomatis, klik tautan di bawah:</p>
-                            <a id="waFallbackLink" href="#" target="_blank" rel="noopener noreferrer" data-direct-wa="true" class="btn btn-whatsapp-result" style="display: inline-flex; align-items: center; gap: 8px;">
-                                <i class="fab fa-whatsapp"></i> Buka WhatsApp Admin Sekarang
-                            </a>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- KOLOM KANAN (30%): PANDUAN PENGISIAN & LIVE INVOICE -->
-                <aside class="booking-sidebar-panel">
-                    <!-- Bagian Atas: Panduan Pengisian -->
-                    <div class="booking-guide-card">
-                        <div class="guide-header">
-                            <span class="badge-gold">Panduan Pengisian</span>
-                            <h3>Tata Cara Pengisian Form</h3>
-                            <p>Ikuti langkah berikut agar pesanan Anda diproses cepat oleh tim CS kami.</p>
-                        </div>
-
-                        <ul class="steps-list guide-steps">
-                            <li class="step-item">
-                                <span class="step-num">1</span>
-                                <span class="step-text">Isi tanggal, jam jemput, & data pemesan dengan benar (dari Kediri maks. pukul 15.00).</span>
-                            </li>
-                            <li class="step-item">
-                                <span class="step-num">2</span>
-                                <span class="step-text">Lengkapi alamat jemput, tujuan, jumlah penumpang, serta pilihan paket travel & rute.</span>
-                            </li>
-                            <li class="step-item">
-                                <span class="step-num">3</span>
-                                <span class="step-text">Periksa ringkasan di <strong>Live Invoice</strong> di bawah, lalu kirim pesanan ke WhatsApp Admin.</span>
-                            </li>
-                        </ul>
-
-                        <div class="cs-contact-badge">
-                            <i class="fab fa-whatsapp cs-icon"></i>
-                            <div class="cs-info">
-                                <span class="label">Admin WhatsApp CS</span>
-                                <span class="phone" id="csPhoneDisplay">+62 858-0073-4579</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Bagian Bawah: LIVE INVOICE -->
-                    <div class="live-invoice-card" id="liveInvoiceCard" aria-live="polite">
-                        <div class="live-invoice-header">
-                            <div class="live-invoice-title-group">
-                                <span class="live-dot" aria-hidden="true"></span>
-                                <span class="invoice-badge"><i class="fas fa-file-invoice"></i> LIVE INVOICE</span>
-                            </div>
-                            <span class="invoice-number" id="liveInvoiceNo">INV-DRAFT</span>
-                        </div>
-                        <div class="invoice-date" id="liveInvoiceDate">
-                            <i class="fas fa-calendar-alt"></i> <span>-</span>
-                        </div>
-
-                        <div class="live-invoice-section">
-                            <div class="live-invoice-section-title">Informasi Pelanggan</div>
-                            <div class="invoice-row">
-                                <span class="invoice-label">Nama Pemesan</span>
-                                <span class="invoice-value is-empty" id="invNama">Belum diisi</span>
-                            </div>
-                            <div class="invoice-row">
-                                <span class="invoice-label">No. WhatsApp</span>
-                                <span class="invoice-value is-empty" id="invNoWa">Belum diisi</span>
-                            </div>
-                        </div>
-
-                        <div class="live-invoice-section">
-                            <div class="live-invoice-section-title">Detail Pemesanan</div>
-                            <div class="invoice-row">
-                                <span class="invoice-label">Keberangkatan</span>
-                                <span class="invoice-value is-empty" id="invJadwal">Belum diisi</span>
-                            </div>
-                            <div class="invoice-row" id="invKodePesawatRow" style="display: none;">
-                                <span class="invoice-label">Kode Pesawat</span>
-                                <span class="invoice-value" id="invKodePesawat">-</span>
-                            </div>
-                            <div class="invoice-row">
-                                <span class="invoice-label">Jemput</span>
-                                <span class="invoice-value is-empty" id="invJemput">Belum diisi</span>
-                            </div>
-                            <div class="invoice-row">
-                                <span class="invoice-label">Tujuan</span>
-                                <span class="invoice-value is-empty" id="invTujuan">Belum diisi</span>
-                            </div>
-                            <div class="invoice-row">
-                                <span class="invoice-label">Penumpang</span>
-                                <span class="invoice-value is-empty" id="invJumlah">Belum diisi</span>
-                            </div>
-                            <div class="invoice-row">
-                                <span class="invoice-label">Barang</span>
-                                <span class="invoice-value is-empty" id="invBarang">Belum diisi</span>
-                            </div>
-                            <div class="invoice-row">
-                                <span class="invoice-label">Paket Travel</span>
-                                <span class="invoice-value is-empty" id="invPaketTravel">Belum dipilih</span>
-                            </div>
-                            <div class="invoice-row">
-                                <span class="invoice-label">Rute Jalan</span>
-                                <span class="invoice-value is-empty" id="invPaketJalan">Belum dipilih</span>
-                            </div>
-                            <div class="invoice-row" id="invArmadaRow" style="display: none;">
-                                <span class="invoice-label">Armada</span>
-                                <span class="invoice-value" id="invArmada">-</span>
-                            </div>
-                            <div class="invoice-row" id="invCatatanRow" style="display: none;">
-                                <span class="invoice-label">Catatan</span>
-                                <span class="invoice-value" id="invCatatan">-</span>
-                            </div>
-                        </div>
-
-                        <div class="live-invoice-section">
-                            <div class="live-invoice-section-title">Rincian Biaya</div>
-                            <div class="invoice-row">
-                                <span class="invoice-label">Tarif Dasar</span>
-                                <span class="invoice-value is-empty" id="invHargaSatuan">-</span>
-                            </div>
-                            <div class="invoice-row">
-                                <span class="invoice-label">Keterangan</span>
-                                <span class="invoice-value" id="invKeteranganHarga">Menunggu detail paket & rute</span>
-                            </div>
-                        </div>
-
-                        <div class="invoice-total live-invoice-total">
-                            <span class="total-label">Total Pembayaran</span>
-                            <span class="total-value" id="invTotalHarga">-</span>
-                        </div>
-                    </div>
-                </aside>
-            </div>
-        </div>
-    </section>
 
     <!-- SECTION JADWAL -->
     <section class="schedule-section section-padding bg-soft" id="jadwal">

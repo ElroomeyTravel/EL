@@ -236,7 +236,7 @@ function renderFleet() {
                         <span class="price-label">Mulai Dari</span>
                         <span class="fleet-price">${car.harga}</span>
                     </div>
-                    <a href="#pesan" onclick="selectCar('${car.nama}')" class="btn btn-gold btn-glow">Pesan Sekarang</a>
+                    <a href="booking.html" onclick="selectCar('${car.nama}'); return false;" class="btn btn-gold btn-glow">Pesan Sekarang</a>
                 </div>
             </div>
         `;
@@ -297,8 +297,65 @@ function initTestimonials() {
     startInterval();
 }
 
+// --- BOOKING PREFILL STORAGE HELPER (CROSS-PAGE TO booking.html) ---
+const BOOKING_PREFILL_KEY = "elr_booking_prefill";
+
+function saveBookingPrefill(prefillData) {
+    try {
+        sessionStorage.setItem(BOOKING_PREFILL_KEY, JSON.stringify(prefillData || {}));
+    } catch (e) {}
+}
+
+function applyBookingPrefill() {
+    let data = null;
+    try {
+        const raw = sessionStorage.getItem(BOOKING_PREFILL_KEY);
+        if (raw) {
+            data = JSON.parse(raw);
+            sessionStorage.removeItem(BOOKING_PREFILL_KEY);
+        }
+    } catch (e) {
+        data = null;
+    }
+
+    if (!data || typeof data !== "object") return;
+
+    const paketSelect = document.getElementById("paketTravel");
+    if (paketSelect && data.paket) paketSelect.value = data.paket;
+
+    const jumlahInput = document.getElementById("jumlah");
+    if (jumlahInput && data.jumlah) jumlahInput.value = data.jumlah;
+
+    const jemputInput = document.getElementById("jemput");
+    if (jemputInput && data.asal) jemputInput.value = data.asal;
+
+    const tujuanInput = document.getElementById("tujuan");
+    if (tujuanInput && data.tujuan && data.tujuan !== "Tujuan") tujuanInput.value = data.tujuan;
+
+    const catatanInput = document.getElementById("catatan");
+    if (catatanInput && data.catatan) catatanInput.value = data.catatan;
+
+    if (data.armada) {
+        selectedBookingArmada = data.armada;
+        const jkSelect = document.getElementById("jenisKendaraan");
+        if (jkSelect) {
+            const mapped = mapArmadaKey(data.armada);
+            jkSelect.value = ["Avanza", "Innova Reborn", "Hiace"].includes(mapped) ? mapped : "";
+        }
+    }
+
+    updateKediriPickupLimit();
+}
+
 // --- SELECT FLIGHT ROUTE (FROM CARD) ---
 window.selectRoute = function(asal, tujuan) {
+    const form = document.getElementById("bookingForm");
+    if (!form) {
+        saveBookingPrefill({ asal: asal || "", tujuan: tujuan || "" });
+        window.location.href = "booking.html";
+        return;
+    }
+
     const jemputInput = document.getElementById("jemput");
     const tujuanInput = document.getElementById("tujuan");
 
@@ -323,6 +380,13 @@ window.selectRoute = function(asal, tujuan) {
 let selectedBookingArmada = "";
 
 window.selectCar = function(carName) {
+    const form = document.getElementById("bookingForm");
+    if (!form) {
+        saveBookingPrefill({ armada: carName || "" });
+        window.location.href = "booking.html";
+        return;
+    }
+
     selectedBookingArmada = carName || "";
     const jkSelect = document.getElementById("jenisKendaraan");
     if (jkSelect) {
@@ -513,6 +577,20 @@ function renderInvoice(container, data) {
 
   // Attach form auto-fill handler
   document.getElementById("invoiceToFormBtn").addEventListener("click", () => {
+    const form = document.getElementById("bookingForm");
+    if (!form) {
+      saveBookingPrefill({
+        paket: data.paket,
+        jumlah: data.jumlah,
+        asal: data.asal,
+        tujuan: data.tujuan,
+        armada: data.armada || "",
+        catatan: `Armada: ${data.armada}`
+      });
+      window.location.href = "booking.html";
+      return;
+    }
+
     // Auto-fill booking form
     const paketSelect = document.getElementById("paketTravel");
     if (paketSelect) paketSelect.value = data.paket;
@@ -775,6 +853,7 @@ function initBookingForm() {
         jamInput.addEventListener("input", updateKediriPickupLimit);
     }
 
+    applyBookingPrefill();
     initLiveInvoice();
 
     let isBookingSubmitting = false;
